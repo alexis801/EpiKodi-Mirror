@@ -156,6 +156,21 @@ npm run build
 
 La CI GitHub Actions a vocation à exécuter automatiquement les vérifications nécessaires lors des pull requests et des mises à jour de la branche principale. Les commandes exactes seront alignées sur les scripts réellement configurés dans le dépôt.
 
+## Utilisation de l'intelligence artificielle
+
+Des outils d'intelligence artificielle générative sont utilisés comme assistants pendant le développement du projet. Leur utilisation est déclarée ci-dessous, conformément aux consignes du projet.
+
+| Outil| Utilisation|
+|------|------------|
+| ChatGPT (OpenAI)   | Aide à la réflexion technique, comparaison et explication de choix technologiques, préparation et relecture de la documentation (README, ADR, guides de contribution et documents du dépôt), ainsi qu'aide à la structuration de certaines tâches de développement. |
+| Claude (Anthropic) | Creation d'issues et du github project|
+
+L'IA est utilisée comme un outil d'assistance et non comme un substitut à la compréhension ou à la validation du travail. Les propositions générées sont relues, adaptées et vérifiées avant intégration. Les décisions techniques et le contenu livré restent sous la responsabilité de l'équipe.
+
+Chaque membre de l'équipe doit être capable d'expliquer le code et les choix présentés lors de la soutenance. Le code et les contenus assistés ou générés par IA sont soumis aux mêmes exigences que le reste du projet : revue, tests, qualité, sécurité et respect des licences. Aucun contenu généré ou récupéré ne doit imiter une marque existante ni enfreindre les droits de tiers.
+
+> Cette déclaration doit être tenue à jour si d'autres outils d'IA sont utilisés, notamment pour générer ou modifier du code, des tests, des visuels ou d'autres contenus.
+
 ## Documentation
 
 La documentation détaillée du projet est centralisée dans le répertoire [`docs/`](docs/) :
