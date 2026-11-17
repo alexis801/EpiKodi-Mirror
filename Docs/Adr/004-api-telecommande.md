@@ -1,49 +1,57 @@
-# ADR 004 — API de la télécommande mobile
+# ADR 004 — API de contrôle et appairage de la télécommande
 
-- **Statut :** Proposed (à valider)
+- **Statut :** Accepted
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
 ## Contexte
 
-Un téléphone doit pouvoir contrôler le media center depuis le réseau local. Le cahier des charges demande une page web servie par le media center, un appairage par QR code et un code affiché sur le téléviseur.
+Un téléphone doit pouvoir piloter le media center depuis le réseau local, sans application à installer : la télécommande est une page web servie par le media center, ouverte en scannant un QR code. L'API ne doit accepter que les téléphones appairés, et tous les échanges doivent être authentifiés.
 
-Une application mobile native n'est pas nécessaire.
+Le code repris du dashboard contient une connexion OAuth2 (Google, GitHub, Microsoft) avec comptes utilisateurs. Elle ne convient pas : le produit doit fonctionner sans internet, un secret OAuth ne peut pas être livré dans un paquet distribué, et un téléviseur n'a ni souris ni clavier.
 
 ## Options envisagées
 
-1. **HTTP/REST uniquement** : commandes et consultation ponctuelle de l'état.
-2. **WebSocket uniquement** : commandes et événements sur une connexion persistante.
-3. **HTTP/REST + WebSocket** : REST pour les opérations ponctuelles et WebSocket pour les mises à jour en temps réel.
+1. **REST uniquement** : simple, mais l'état du lecteur doit être interrogé en boucle.
+2. **WebSocket uniquement** : temps réel, mais moins pratique pour les requêtes ponctuelles et la documentation.
+3. **REST + WebSocket** : REST pour les commandes et la médiathèque, WebSocket pour les événements.
 
-## Décision proposée
+## Décision
 
-Utiliser **HTTP/REST et WebSocket** :
-- REST pour demander l'appairage et envoyer les commandes simples ;
-- WebSocket pour transmettre l'état du lecteur et les événements en temps réel.
+Utiliser **REST + WebSocket**, exposés par NestJS :
 
-La page de télécommande sera hébergée par le media center et accessible depuis le navigateur du téléphone.
+- **REST** : appairage, navigation (haut, bas, gauche, droite, OK, retour), lecture, volume, parcours et recherche de la médiathèque, lancement d'un média ;
+- **WebSocket** avec la bibliothèque **`ws`** (adaptateur `@nestjs/platform-ws`) : état du lecteur, média en cours, progression, volume.
 
-## Appairage proposé
+L'authentification par OAuth2 et par comptes utilisateurs est retirée. L'authentification repose sur **l'appairage + JWT**.
 
-1. Le media center génère un code temporaire.
-2. Le téléviseur affiche un QR code contenant l'adresse locale et les informations nécessaires pour commencer l'appairage.
-3. L'utilisateur ouvre la page sur son téléphone et saisit ou confirme le code.
-4. Le serveur valide le code et crée une session de télécommande.
-5. Le code expire et ne peut pas être réutilisé indéfiniment.
+### Appairage
+
+1. Depuis l'interface de salon, l'utilisateur lance l'appairage. Le backend génère un **code à 6 chiffres**, à usage unique, valable 2 minutes.
+2. Le téléviseur affiche le code et un **QR code** contenant l'adresse locale de la télécommande.
+3. Le téléphone ouvre la page et saisit le code.
+4. Le backend vérifie le code, enregistre l'appareil et renvoie un **JWT** identifiant cet appareil.
+5. Le code est invalidé. Les essais sont limités (rate-limit) pour empêcher de deviner le code.
+
+### Jetons
+
+- Les JWT sont signés avec une clé générée au premier lancement et stockée dans le trousseau (ADR-008).
+- Chaque jeton contient l'identifiant de l'appareil. Le backend vérifie à chaque requête que l'appareil est toujours autorisé : un appareil supprimé depuis l'interface de salon perd l'accès immédiatement.
+- Le jeton est envoyé dans l'en-tête `Authorization` pour REST, et dans le premier message de la connexion WebSocket (les navigateurs ne permettent pas d'ajouter des en-têtes à un WebSocket).
+- CORS est limité à l'origine de la télécommande.
 
 ## Conséquences
 
 ### Positives
-- Aucun développement d'application mobile native.
-- Compatible avec les navigateurs mobiles.
-- WebSocket permet de synchroniser l'interface avec l'état du lecteur.
+- Aucune application mobile, compatible avec Safari (iOS) et Chrome (Android).
+- Interface synchronisée en temps réel avec le lecteur.
+- Pas de dépendance à internet ni à un fournisseur d'identité.
 
 ### Négatives et risques
-- Il faut sécuriser l'appairage et les sessions.
-- Il faut gérer les déconnexions et reconnexions.
-- L'accès doit être limité au réseau et aux appareils autorisés selon les règles définies par le projet.
+- Sur le réseau local, les échanges passent en HTTP non chiffré. Cette limite est documentée : le jeton protège l'accès, pas la confidentialité du trafic.
+- Les déconnexions et reconnexions WebSocket doivent être gérées côté téléphone.
+- Le code d'authentification existant doit être nettoyé (stratégies OAuth, inscription, connexion).
 
-## Validation nécessaire
+## Validation
 
-Tester l'appairage depuis un téléphone, l'envoi des commandes lecture/pause/volume et la mise à jour de l'état sans rechargement de la page.
+Tests automatisés : code expiré, invalide ou réutilisé refusé ; requête sans jeton refusée ; appareil révoqué refusé. Test manuel sur un iPhone (Safari) et un Android (Chrome) : appairage, commandes, mise à jour de l'état sans recharger la page.

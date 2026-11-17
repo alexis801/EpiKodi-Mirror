@@ -1,39 +1,47 @@
 # ADR 003 — Base de données et accès aux données
 
-- **Statut :** Proposed (à valider)
+- **Statut :** Accepted
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
 ## Contexte
 
-L'application doit conserver les chemins des fichiers, les informations des médias, les métadonnées récupérées, les favoris, l'état vu/non vu et les positions de reprise de lecture.
+L'application doit conserver les sources, les fichiers, les médias reconnus (films, séries, saisons, épisodes, artistes, albums, morceaux), les métadonnées et images en cache, les favoris, l'état vu/non vu, les positions de reprise, les extensions installées et les téléphones appairés.
 
-Le dépôt contient déjà une configuration Prisma et le choix de PostgreSQL a été indiqué dans la stack envisagée.
+Le produit est une application de bureau installée chez l'utilisateur à partir d'un paquet Linux. La base doit fonctionner sans configuration ni service externe.
+
+Le code repris du dashboard utilisait PostgreSQL (dans Docker) et une release candidate de Prisma 8.
 
 ## Options envisagées
 
-1. **PostgreSQL** : base relationnelle complète, adaptée aux données structurées et aux requêtes relationnelles.
-2. **SQLite** : base relationnelle embarquée, stockée dans un fichier local.
-3. **Fichiers JSON** : stockage simple, mais peu adapté aux relations et aux mises à jour concurrentes.
+1. **PostgreSQL** : base complète, mais c'est un service à installer, démarrer, configurer et mettre à jour chez l'utilisateur.
+2. **SQLite** : base relationnelle embarquée dans un simple fichier, sans service.
+3. **Fichiers JSON** : simples, mais inadaptés aux relations, aux recherches et aux écritures concurrentes.
 
-## Décision proposée
+## Décision
 
-Conserver **PostgreSQL avec Prisma** comme proposition de départ, sous réserve de vérifier que son déploiement local est adapté à un media center desktop.
+Utiliser **SQLite** avec **Prisma 7 (version stable)** et l'adaptateur **`@prisma/adapter-better-sqlite3`**.
 
-Prisma sert d'ORM (*Object-Relational Mapper*) : il permet de manipuler les tables avec des modèles TypeScript et de gérer les migrations de schéma.
+- Le fichier de base est stocké dans le répertoire de données de l'utilisateur (`$XDG_DATA_HOME/<produit>/library.db`).
+- Le schéma est défini uniquement par le schéma Prisma et ses migrations versionnées. Le fichier `init.sql` est supprimé.
+- Au démarrage, le backend applique les migrations en attente avant d'ouvrir l'API.
+- Les secrets ne sont jamais stockés dans la base (ADR-008) : la base ne contient qu'une référence vers le trousseau.
 
 ## Conséquences
 
 ### Positives
-- Modèle relationnel adapté aux médias, épisodes, sources, utilisateurs locaux et historiques de lecture.
-- Contraintes et transactions disponibles.
-- Prisma fournit un accès typé et des migrations.
+- Rien à installer ni à démarrer pour l'utilisateur.
+- Sauvegarde simple : un seul fichier.
+- Accès typé et migrations versionnées grâce à Prisma.
+- Version stable de Prisma plutôt qu'une release candidate.
 
 ### Négatives et risques
-- PostgreSQL ajoute un service à installer, démarrer, configurer et sauvegarder.
-- L'application doit gérer les mises à jour du schéma.
-- La version exacte de Prisma doit être confirmée à partir des dépendances réellement installées.
+- `better-sqlite3` est un module natif : il doit être compilé pour la version de Node.js embarquée (ADR-010).
+- Un seul processus doit écrire dans la base : le backend NestJS. Les extensions n'y accèdent pas directement (ADR-007).
+- Le code existant (Prisma 8 RC, `contract.prisma`, PostgreSQL) doit être migré.
+- Le mécanisme d'application des migrations dans le paquet est à prototyper (CLI Prisma embarquée ou exécution des fichiers SQL de migration).
 
-## Validation nécessaire
+## Validation
 
-Comparer le coût de déploiement de PostgreSQL avec SQLite dans un prototype installable. Valider PostgreSQL si le fonctionnement autonome sur une machine Linux reste simple pour l'utilisateur final.
+- Le paquet installé crée la base au premier lancement et applique une nouvelle migration lors d'une mise à jour.
+- Les tests utilisent une base SQLite temporaire et passent en CI.
