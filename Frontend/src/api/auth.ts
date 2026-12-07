@@ -12,9 +12,9 @@ export interface SignInPayload {
 }
 
 export function signUp(payload: SignUpPayload): Promise<void> {
-  return request('/register', { method: 'POST', body: JSON.stringify(payload) });
+  return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
 }
 
 export function signIn(payload: SignInPayload): Promise<string> {
-  return request('/login', { method: 'POST', body: JSON.stringify(payload) });
+  return request('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
 }

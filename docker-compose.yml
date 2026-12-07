@@ -1,4 +1,4 @@
-name: EpiKodi
+name: epikodi
 
 services:
   database:
@@ -11,25 +11,26 @@ services:
       POSTGRES_DB: epikodi
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./Database/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   frontend:
-    build: ./frontend
+    build: ./Frontend
     volumes:
-      - ./frontend:/usr/src/app
+      - ./Frontend:/usr/src/app
       - /usr/src/app/node_modules
     ports:
       - "5174:5174"
 
   backend:
-    build: ./backend
+    build: ./Backend
     volumes:
-      - ./backend:/usr/src/app
+      - ./Backend:/usr/src/app
       - /usr/src/app/node_modules
     ports:
       - "8080:8080"
     environment:
       DATABASE_URL: postgresql://postgres:postgres@database:5432/epikodi
+      JWT_SECRET: dev-jwt-secret-change-in-production
     depends_on:
       - database
 

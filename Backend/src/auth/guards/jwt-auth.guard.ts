@@ -4,7 +4,7 @@ import { Request } from 'express';
 
 interface AuthenticatedRequest extends Request {
   user: {
-    sub: number;
+    sub: string;
   };
 }
 

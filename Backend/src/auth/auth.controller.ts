@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Req, Body, UseGuards } from '@nestjs/common';
-import { Request as ExpressRequest } from 'express';
+import type { Request as ExpressRequest } from 'express';
 import { AuthService } from './auth.service.js';
 
 //* Dtos
@@ -14,7 +14,7 @@ import { MicrosoftOAuthGuard } from './guards/microsoft-oauth.guard.js';
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: {
-    sub: bigint;
+    sub: string;
   };
 }
 
@@ -43,7 +43,7 @@ export class AuthController {
 
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
-    googleAuthRedirect(@Req() req: Request) {
+    googleAuthRedirect(@Req() req: ExpressRequest) {
       return this.authService.oauthLogin(req);
     }
 
@@ -54,7 +54,7 @@ export class AuthController {
 
     @Get('github-redirect')
     @UseGuards(GithubOAuthGuard)
-    githubAuthRedirect(@Req() req: Request) {
+    githubAuthRedirect(@Req() req: ExpressRequest) {
       return this.authService.oauthLogin(req);
     }
 
@@ -65,7 +65,7 @@ export class AuthController {
 
     @Get('microsoft-redirect')
     @UseGuards(MicrosoftOAuthGuard)
-    microsoftAuthRedirect(@Req() req: Request) {
+    microsoftAuthRedirect(@Req() req: ExpressRequest) {
       return this.authService.oauthLogin(req);
     }
 
@@ -74,7 +74,7 @@ export class AuthController {
     @Get('me')
     @UseGuards(JwtAuthGuard)
     getMe(@Req() req: AuthenticatedRequest) {
-      return this.authService.getMe(req.user.sub);
+      return this.authService.getMe(BigInt(req.user.sub));
     }
 
 }

@@ -60,7 +60,7 @@ export class AuthService {
 
       const passwordMatch = await bcrypt.compare(password, user.password_hashed);
       if (!passwordMatch) {
-        throw new HttpException('Email not Wrong password.', HttpStatus.FORBIDDEN);
+        throw new HttpException('Wrong password.', HttpStatus.FORBIDDEN);
       }
 
       const role = await db.orm.public.Role.where({
@@ -167,7 +167,7 @@ export class AuthService {
       }
 
       return {
-        id: user.id,
+        id: user.id.toString(),
         email: user.email,
         username: user.username,
         created_at: user.created_at,
