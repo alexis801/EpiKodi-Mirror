@@ -48,12 +48,12 @@ Les versions suivent le [versionnement sémantique](https://semver.org/lang/fr/)
 
 ## Vérifications
 
-Dans `Backend/` et dans `Frontend/` :
+Dans `backend/` et dans `frontend/` :
 
 ```bash
 npm run lint           # oxlint
 npm run format:check   # Prettier (npm run format pour corriger)
-npm test               # Vitest (Backend uniquement pour l'instant)
+npm test               # Vitest (backend uniquement pour l'instant)
 npm run build
 ```
 

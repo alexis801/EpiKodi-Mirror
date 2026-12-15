@@ -36,12 +36,13 @@ La base et ses sauvegardes iront dans le répertoire de données de l'utilisateu
 
 ## Prérequis
 
-- Linux (testé sous Ubuntu 24.04, y compris WSL2)
+- Linux (testé sous Ubuntu 24.04)
 - Git
 - Node.js 24 et npm 11
 - Rust stable pour l'application Tauri
 - Les dépendances système Linux [requises par Tauri](https://v2.tauri.app/start/prerequisites/#linux)
 - Optionnel : Docker Engine et Docker Compose v2, pour lancer les services en conteneurs
+- Pour l'application desktop : Rust stable et les dépendances système [requises par Tauri sous Linux](https://v2.tauri.app/start/prerequisites/#linux)
 
 ## Installation
 
@@ -49,29 +50,29 @@ La base et ses sauvegardes iront dans le répertoire de données de l'utilisateu
 git clone <url-du-dépôt> vidora
 cd vidora
 
-cd Backend
+cd backend
 npm ci
 cp .env.example .env   # optionnel : le port par défaut est 8080
 cd ..
 
-cd Frontend
+cd frontend
 npm ci
 cd ..
 ```
 
 ## Lancement
 
-Backend, dans un premier terminal :
+backend, dans un premier terminal :
 
 ```bash
-cd Backend
+cd backend
 npm run start:dev
 ```
 
 Interface, dans un second terminal :
 
 ```bash
-cd Frontend
+cd frontend
 npm run dev
 ```
 
@@ -83,17 +84,25 @@ Pour lancer les deux services avec Docker Compose :
 docker compose up --build
 ```
 
-Pour lancer l'application de bureau avec son serveur embarqué, depuis `Frontend/` :
+Pour lancer l'application Tauri avec le backend embarqué :
 
 ```bash
+cd backend && npm ci
+cd ../frontend && npm ci
 npm run tauri:dev
+```
+
+Pour produire le paquet Linux `.deb`, toujours depuis `frontend/` :
+
+```bash
+npm run tauri:build
 ```
 
 Docker Compose ne fournit pas de base de données : SQLite sera un fichier local géré par le backend. À ce stade, le dépôt ne fournit pas encore le parcours de scan et de lecture ni la médiathèque de démonstration.
 
 ## Tests et vérifications
 
-Dans `Backend/` :
+Dans `backend/` :
 
 ```bash
 npm run lint           # analyse statique (oxlint)
@@ -102,7 +111,7 @@ npm test               # tests unitaires (Vitest)
 npm run build          # compilation
 ```
 
-Dans `Frontend/` :
+Dans `frontend/` :
 
 ```bash
 npm run lint
@@ -110,7 +119,7 @@ npm run format:check
 npm run build
 ```
 
-Les mêmes vérifications sont lancées automatiquement par la CI GitHub Actions sur chaque pull request 
+Les mêmes vérifications sont lancées automatiquement par la CI GitHub Actions sur chaque pull request.
 
 ## Documentation
 
@@ -125,7 +134,7 @@ Les mêmes vérifications sont lancées automatiquement par la CI GitHub Actions
 
 | Outil | Utilisation déclarée |
 |---|---|
-| Claude (Anthropic) | Création des modèles d'issue et de pull request ; rédaction du README et du guide de contribution .|
+| Claude (Anthropic) | Création des modèles d'issue et de pull request ; rédaction du README et du guide de contribution.
 
 
 ## Licence
