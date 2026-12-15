@@ -4,7 +4,24 @@ export interface ParsedMovie {
   year?: number;
 }
 
-export type ParsedVideo = ParsedMovie;
+export interface ParsedEpisode {
+  kind: 'episode';
+  series: string;
+  season: number;
+  episodes: number[];
+  year?: number;
+  episodeTitle?: string;
+}
+
+/** Where the episode marker is */
+interface EpisodeMarker {
+  season: number;
+  episodes: number[];
+  position: number;
+  wordCount: number;
+}
+
+export type ParsedVideo = ParsedMovie | ParsedEpisode;
 
 /** extensions recongnized as video files */
 const VIDEO_EXTENSIONS = ['.mkv', '.mp4', '.webm', '.avi', '.mov', '.m4v'];
@@ -79,8 +96,13 @@ const UPPERCASE_TAGS = new Set([
 /** guess video file by its path. : "Films/Big.Buck.Bunny.mkv" → { kind: 'movie', title: 'Big Buck Bunny' } */
 export function parseVideoPath(filePath: string): ParsedVideo {
   const fileName = getFileName(filePath);
-  const words = keepWordsBeforeTags(splitWords(removeExtension(fileName)));
-  return { kind: 'movie', ...findTitleAndYear(words) };
+  const words = splitWords(removeExtension(fileName));
+
+  const marker = findEpisodeMarker(words);
+  if (marker) {
+    return buildEpisode(words, marker);
+  }
+  return { kind: 'movie', ...findTitleAndYear(keepWordsBeforeTags(words)) };
 }
 
 function getFileName(filePath: string): string {
@@ -174,4 +196,77 @@ function isResolution(word: string): boolean {
     parts.length === 2 &&
     parts.every((part) => part.length >= 3 && Number.isInteger(Number(part)))
   );
+}
+
+/** Looks for "S01E02" or "1x02" in one word or two consecutive words. */
+
+function findEpisodeMarker(words: string[]): EpisodeMarker | null {
+  for (let i = 0; i < words.length; i++) {
+    const inOneWord = readSeasonEpisode(words[i]) ?? readCrossEpisode(words[i]);
+    if (inOneWord) {
+      return { ...inOneWord, position: i, wordCount: 1 };
+    }
+    const next = words[i + 1];
+    const inTwoWords = next ? readSeasonEpisode(words[i] + next) : null;
+    if (inTwoWords) {
+      return { ...inTwoWords, position: i, wordCount: 2 };
+    }
+  }
+  return null;
+}
+
+/** "S01E02" → season 1, episodes [2] Manipulate nubmers to always have [1] ... */
+function readSeasonEpisode(
+  word: string,
+): { season: number; episodes: number[] } | null {
+  const text = word.toLowerCase().replaceAll('-', '');
+  if (!text.startsWith('s')) {
+    return null;
+  }
+  const [season, ...episodes] = text.slice(1).split('e');
+  if (!isSmallNumber(season) || episodes.length === 0) {
+    return null;
+  }
+  if (!episodes.every(isSmallNumber)) {
+    return null;
+  }
+  return { season: Number(season), episodes: episodes.map(Number) };
+}
+
+/** "1x02" → season 1, episodes [2]; "1920x1080" → null (a resolution) */
+function readCrossEpisode(
+  word: string,
+): { season: number; episodes: number[] } | null {
+  const parts = word.toLowerCase().split('x');
+  if (parts.length !== 2) {
+    return null;
+  }
+  const [season, episode] = parts;
+  if (season.length > 2 || !isSmallNumber(season) || !isSmallNumber(episode)) {
+    return null;
+  }
+  return { season: Number(season), episodes: [Number(episode)] };
+}
+
+/** check if string is a small number */
+function isSmallNumber(text: string): boolean {
+  return /^\d{1,3}$/.test(text);
+}
+
+/** words before the marker = name, after = episode */
+function buildEpisode(words: string[], marker: EpisodeMarker): ParsedEpisode {
+  const before = keepWordsBeforeTags(words.slice(0, marker.position));
+  const after = keepWordsBeforeTags(
+    words.slice(marker.position + marker.wordCount),
+  );
+  const series = findTitleAndYear(before);
+
+  return {
+    kind: 'episode',
+    series: series.title,
+    season: marker.season,
+    episodes: marker.episodes,
+    year: series.year,
+    episodeTitle: after.length > 0 ? after.join(' ') : undefined,
+  };
 }

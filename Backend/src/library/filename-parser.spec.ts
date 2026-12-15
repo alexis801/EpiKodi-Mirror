@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVideoPath } from './filename-parser';
+import { parseVideoPath, type ParsedVideo } from './filename-parser';
 
 describe('parseVideoPath : année films', () => {
   it.each([
@@ -62,6 +62,89 @@ describe('parseVideoPath : tags de release', () => {
       'Spider-Man Into the Spider-Verse',
       undefined,
     ],
+  ])('%s → %s (%s)', (path, title, year) => {
+    expect(parseVideoPath(path)).toEqual({ kind: 'movie', title, year });
+  });
+});
+
+describe('parseVideoPath : épisodes de séries', () => {
+  it.each<[string, ParsedVideo]>([
+    [
+      'Serie.S01E02.mkv',
+      { kind: 'episode', series: 'Serie', season: 1, episodes: [2] },
+    ],
+    [
+      'the.office.us.s02e01.mkv',
+      { kind: 'episode', series: 'the office us', season: 2, episodes: [1] },
+    ],
+    [
+      'Show.s1e2.mkv',
+      { kind: 'episode', series: 'Show', season: 1, episodes: [2] },
+    ],
+    [
+      'Show.S01.E02.mkv',
+      { kind: 'episode', series: 'Show', season: 1, episodes: [2] },
+    ],
+    [
+      'Show_S03_E10_720p.mkv',
+      { kind: 'episode', series: 'Show', season: 3, episodes: [10] },
+    ],
+    [
+      'Breaking.Bad.S01E01.Pilot.720p.HDTV.x264.mkv',
+      {
+        kind: 'episode',
+        series: 'Breaking Bad',
+        season: 1,
+        episodes: [1],
+        episodeTitle: 'Pilot',
+      },
+    ],
+    [
+      'Show - 1x02 - The Return.mkv',
+      {
+        kind: 'episode',
+        series: 'Show',
+        season: 1,
+        episodes: [2],
+        episodeTitle: 'The Return',
+      },
+    ],
+    [
+      'Doctor.Who.2005.S01E01.Rose.mkv',
+      {
+        kind: 'episode',
+        series: 'Doctor Who',
+        season: 1,
+        episodes: [1],
+        year: 2005,
+        episodeTitle: 'Rose',
+      },
+    ],
+  ])('%s', (path, expected) => {
+    expect(parseVideoPath(path)).toEqual(expected);
+  });
+});
+
+describe('parseVideoPath : épisodes doubles', () => {
+  it.each<[string, ParsedVideo]>([
+    [
+      'Show.S01E01E02.mkv',
+      { kind: 'episode', series: 'Show', season: 1, episodes: [1, 2] },
+    ],
+    [
+      'Show.S01E01-E02.1080p.mkv',
+      { kind: 'episode', series: 'Show', season: 1, episodes: [1, 2] },
+    ],
+  ])('%s', (path, expected) => {
+    expect(parseVideoPath(path)).toEqual(expected);
+  });
+});
+
+describe('parseVideoPath : faux épisodes', () => {
+  it.each([
+    ['Se7en.1995.mkv', 'Se7en', 1995],
+    ['Spider-Man.2002.mkv', 'Spider-Man', 2002],
+    ['Seven.Samurai.1954.mkv', 'Seven Samurai', 1954],
   ])('%s → %s (%s)', (path, title, year) => {
     expect(parseVideoPath(path)).toEqual({ kind: 'movie', title, year });
   });
