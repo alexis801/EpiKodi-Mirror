@@ -46,3 +46,33 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
+  desktop:
+    name: Linux desktop package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev
+      - name: Install backend dependencies
+        working-directory: Backend
+        run: npm ci
+      - name: Install frontend dependencies
+        working-directory: Frontend
+        run: npm ci
+      - name: Build Tauri package and embedded backend
+        working-directory: Frontend
+        run: npm run tauri:build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vidora-linux-deb
+          path: Frontend/src-tauri/target/release/bundle/deb/*.deb
