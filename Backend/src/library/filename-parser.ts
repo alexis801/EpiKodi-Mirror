@@ -95,19 +95,30 @@ const UPPERCASE_TAGS = new Set([
 
 /** guess video file by its path. : "Films/Big.Buck.Bunny.mkv" → { kind: 'movie', title: 'Big Buck Bunny' } */
 export function parseVideoPath(filePath: string): ParsedVideo {
-  const fileName = getFileName(filePath);
+  const { folders, fileName } = splitPath(filePath);
   const words = splitWords(removeExtension(fileName));
 
   const marker = findEpisodeMarker(words);
   if (marker) {
-    return buildEpisode(words, marker);
+    return buildEpisode(words, marker, folders);
   }
-  return { kind: 'movie', ...findTitleAndYear(keepWordsBeforeTags(words)) };
+  const episodeInFolder = readEpisodeInSeasonFolder(words, folders);
+  if (episodeInFolder) {
+    return episodeInFolder;
+  }
+  return parseMovie(words, folders);
 }
 
-function getFileName(filePath: string): string {
-  const parts = filePath.replaceAll('\\', '/').split('/');
-  return parts[parts.length - 1];
+function splitPath(filePath: string): {
+  folders: string[];
+  fileName: string;
+} {
+  const parts = filePath
+    .replaceAll('\\', '/')
+    .split('/')
+    .filter((part) => part !== '');
+  const fileName = parts.pop() ?? '';
+  return { folders: parts, fileName };
 }
 
 function removeExtension(fileName: string): string {
@@ -254,12 +265,18 @@ function isSmallNumber(text: string): boolean {
 }
 
 /** words before the marker = name, after = episode */
-function buildEpisode(words: string[], marker: EpisodeMarker): ParsedEpisode {
+function buildEpisode(
+  words: string[],
+  marker: EpisodeMarker,
+  folders: string[],
+): ParsedEpisode {
   const before = keepWordsBeforeTags(words.slice(0, marker.position));
   const after = keepWordsBeforeTags(
     words.slice(marker.position + marker.wordCount),
   );
-  const series = findTitleAndYear(before);
+
+  const series =
+    before.length > 0 ? findTitleAndYear(before) : seriesFromFolders(folders);
 
   return {
     kind: 'episode',
@@ -268,5 +285,85 @@ function buildEpisode(words: string[], marker: EpisodeMarker): ParsedEpisode {
     episodes: marker.episodes,
     year: series.year,
     episodeTitle: after.length > 0 ? after.join(' ') : undefined,
+  };
+}
+
+function parseTitle(text: string): { title: string; year?: number } {
+  return findTitleAndYear(keepWordsBeforeTags(splitWords(text)));
+}
+
+function parseMovie(words: string[], folders: string[]): ParsedMovie {
+  const fromFile = findTitleAndYear(keepWordsBeforeTags(words));
+  const parentFolder = folders[folders.length - 1];
+  if (parentFolder && !fromFile.year) {
+    const fromFolder = parseTitle(parentFolder);
+    if (fromFolder.year) {
+      return { kind: 'movie', ...fromFolder };
+    }
+  }
+  return { kind: 'movie', ...fromFile };
+}
+
+function readSeasonFolder(folder: string): number | null {
+  const words = splitWords(folder.toLowerCase());
+  if (
+    words.length === 2 &&
+    (words[0] === 'season' || words[0] === 'saison') &&
+    isSmallNumber(words[1])
+  ) {
+    return Number(words[1]);
+  }
+  if (
+    words.length === 1 &&
+    words[0].startsWith('s') &&
+    isSmallNumber(words[0].slice(1))
+  ) {
+    return Number(words[0].slice(1));
+  }
+  return null;
+}
+
+function seriesFromFolders(folders: string[]): {
+  title: string;
+  year?: number;
+} {
+  for (let i = folders.length - 1; i >= 0; i--) {
+    if (readSeasonFolder(folders[i]) === null) {
+      return parseTitle(folders[i]);
+    }
+  }
+  return { title: '' };
+}
+
+function readEpisodeInSeasonFolder(
+  words: string[],
+  folders: string[],
+): ParsedEpisode | null {
+  const season = readSeasonFolder(folders[folders.length - 1] ?? '');
+  if (season === null || words.length === 0) {
+    return null;
+  }
+
+  let episode = words[0].toLowerCase();
+  let rest = words.slice(1);
+  if (['episode', 'épisode', 'ep'].includes(episode) && rest.length > 0) {
+    episode = rest[0];
+    rest = rest.slice(1);
+  } else if (episode.startsWith('e')) {
+    episode = episode.slice(1);
+  }
+  if (!isSmallNumber(episode)) {
+    return null;
+  }
+
+  const series = seriesFromFolders(folders);
+  const title = keepWordsBeforeTags(rest);
+  return {
+    kind: 'episode',
+    series: series.title,
+    season,
+    episodes: [Number(episode)],
+    year: series.year,
+    episodeTitle: title.length > 0 ? title.join(' ') : undefined,
   };
 }

@@ -149,3 +149,51 @@ describe('parseVideoPath : faux épisodes', () => {
     expect(parseVideoPath(path)).toEqual({ kind: 'movie', title, year });
   });
 });
+
+describe('parseVideoPath : guessed episode', () => {
+  it.each<[string, ParsedVideo]>([
+    [
+      'Séries/Dark/Saison 1/03 - Le passé.mkv',
+      {
+        kind: 'episode',
+        series: 'Dark',
+        season: 1,
+        episodes: [3],
+        episodeTitle: 'Le passé',
+      },
+    ],
+    [
+      'Séries/Dark/Season 02/E05.mkv',
+      { kind: 'episode', series: 'Dark', season: 2, episodes: [5] },
+    ],
+    [
+      'Séries/Dark (2017)/Saison 1/Episode 7.mkv',
+      { kind: 'episode', series: 'Dark', season: 1, episodes: [7], year: 2017 },
+    ],
+    [
+      'Séries/Dark/Saison 1/S01E06.mkv',
+      { kind: 'episode', series: 'Dark', season: 1, episodes: [6] },
+    ],
+    [
+      'Séries/Dark/S01/S01E04.mkv',
+      { kind: 'episode', series: 'Dark', season: 1, episodes: [4] },
+    ],
+    [
+      'C:\\Médias\\Séries\\Dark\\Saison 1\\02.mkv',
+      { kind: 'episode', series: 'Dark', season: 1, episodes: [2] },
+    ],
+  ])('%s', (path, expected) => {
+    expect(parseVideoPath(path)).toEqual(expected);
+  });
+});
+
+describe('parseVideoPath : films déduits des dossiers', () => {
+  it.each([
+    ['Films/Big Buck Bunny (2008)/movie.1080p.mkv', 'Big Buck Bunny', 2008],
+    ['Films/Sintel (2010)/1080p.mkv', 'Sintel', 2010],
+    // Un dossier « Films » n'est pas un dossier de saison.
+    ['Films/1917.mkv', '1917', undefined],
+  ])('%s → %s (%s)', (path, title, year) => {
+    expect(parseVideoPath(path)).toEqual({ kind: 'movie', title, year });
+  });
+});
