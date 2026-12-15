@@ -6,42 +6,48 @@
 
 ## Contexte
 
-L'application doit conserver les sources, les fichiers, les médias reconnus (films, séries, saisons, épisodes, artistes, albums, morceaux), les métadonnées et images en cache, les favoris, l'état vu/non vu, les positions de reprise, les extensions installées et les téléphones appairés.
+Vidora est une application de salon installée sur une machine Linux. Elle doit conserver les sources, les médias reconnus (films, séries, saisons, épisodes, artistes, albums, morceaux), les métadonnées, les favoris, l'état vu/non vu, les positions de reprise, les extensions installées et les téléphones appairés. Elle doit pouvoir fonctionner sans connexion internet et sans service à installer chez l'utilisateur.
 
-Le produit est une application de bureau installée chez l'utilisateur à partir d'un paquet Linux. La base doit fonctionner sans configuration ni service externe.
-
-Le code repris du dashboard utilisait PostgreSQL (dans Docker) et une release candidate de Prisma 8.
+Le dépôt contenait une base PostgreSQL, son conteneur Docker et un schéma de comptes, rôles, widgets et connexions OAuth hérités d'un dashboard. Ces éléments ne correspondent pas au modèle d'un media center local et ont été retirés.
 
 ## Options envisagées
 
-1. **PostgreSQL** : base complète, mais c'est un service à installer, démarrer, configurer et mettre à jour chez l'utilisateur.
-2. **SQLite** : base relationnelle embarquée dans un simple fichier, sans service.
-3. **Fichiers JSON** : simples, mais inadaptés aux relations, aux recherches et aux écritures concurrentes.
+1. **PostgreSQL** : robuste pour un serveur partagé, plusieurs utilisateurs, plusieurs clients et des écritures concurrentes ; nécessite un service et sa configuration.
+2. **SQLite** : base relationnelle embarquée dans un fichier local, sans service réseau.
+3. **Fichiers JSON** : simples à lire, mais peu adaptés aux relations, recherches, index et mises à jour concurrentes.
 
 ## Décision
 
-Utiliser **SQLite** avec **Prisma 7 (version stable)** et l'adaptateur **`@prisma/adapter-better-sqlite3`**.
+Utiliser **SQLite avec Prisma ORM 7**, via l'adaptateur `@prisma/adapter-better-sqlite3`.
 
-- Le fichier de base est stocké dans le répertoire de données de l'utilisateur (`$XDG_DATA_HOME/<produit>/library.db`).
-- Le schéma est défini uniquement par le schéma Prisma et ses migrations versionnées. Le fichier `init.sql` est supprimé.
-- Au démarrage, le backend applique les migrations en attente avant d'ouvrir l'API.
-- Les secrets ne sont jamais stockés dans la base (ADR-008) : la base ne contient qu'une référence vers le trousseau.
+- Le backend NestJS est l'unique processus qui écrit dans la base. L'interface et la télécommande passent par l'API ; les extensions n'accèdent jamais directement à SQLite.
+- Le fichier se trouve dans le répertoire de données de l'utilisateur (`$XDG_DATA_HOME/Vidora/library.db`, ou le répertoire de données Linux par défaut si la variable n'est pas définie).
+- Prisma et ses migrations versionnées sont la source du schéma. Les données de démonstration et le schéma métier seront ajoutés avec l'implémentation de la médiathèque.
+- Les médias restent dans leurs dossiers d'origine. Les images récupérées sont dans le cache utilisateur, pas dans la base.
+- Les secrets (identifiants SMB, signature JWT) ne sont pas stockés en base ; ils sont gérés par le trousseau système (ADR-008).
+- Docker Compose ne démarre pas de serveur de base de données. Le fichier SQLite est créé et utilisé par l'application sur l'hôte.
+
+PostgreSQL sera reconsidéré seulement si le périmètre devient un service central multi-utilisateur ou un catalogue partagé entre plusieurs media centers.
 
 ## Conséquences
 
 ### Positives
-- Rien à installer ni à démarrer pour l'utilisateur.
-- Sauvegarde simple : un seul fichier.
-- Accès typé et migrations versionnées grâce à Prisma.
-- Version stable de Prisma plutôt qu'une release candidate.
+
+- L'utilisateur n'installe ni ne maintient de serveur de base de données.
+- La médiathèque locale reste consultable hors connexion.
+- Le fichier est simple à sauvegarder ; les migrations font évoluer son schéma.
+- Le client de télécommande n'a pas d'accès direct à la base.
 
 ### Négatives et risques
-- `better-sqlite3` est un module natif : il doit être compilé pour la version de Node.js embarquée (ADR-010).
-- Un seul processus doit écrire dans la base : le backend NestJS. Les extensions n'y accèdent pas directement (ADR-007).
-- Le code existant (Prisma 8 RC, `contract.prisma`, PostgreSQL) doit être migré.
-- Le mécanisme d'application des migrations dans le paquet est à prototyper (CLI Prisma embarquée ou exécution des fichiers SQL de migration).
+
+- SQLite convient à une instance locale, pas à un serveur avec de nombreux écrivains concurrents.
+- `better-sqlite3` est un module natif à compiler pour la version et la plateforme du Node.js embarqué (ADR-010).
+- L'emplacement du fichier doit respecter les répertoires XDG et les permissions utilisateur.
+- Le démarrage et les migrations du paquet doivent être validés sur une installation Linux propre.
 
 ## Validation
 
-- Le paquet installé crée la base au premier lancement et applique une nouvelle migration lors d'une mise à jour.
-- Les tests utilisent une base SQLite temporaire et passent en CI.
+- Une première ouverture crée la base et exécute les migrations.
+- Après mise à jour, les migrations préservent les médias et les positions de lecture.
+- Les tests utilisent une base SQLite temporaire et s'exécutent sans réseau.
+- Le paquet démarre sans PostgreSQL, Node.js système ni accès internet.

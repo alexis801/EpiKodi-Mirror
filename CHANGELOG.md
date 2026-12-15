@@ -1,46 +1,19 @@
 # Changelog
 
-Toutes les modifications notables du projet EpiKodi sont consignées dans ce fichier.
-
-Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le versionnement sémantique ([SemVer](https://semver.org/lang/fr/)).
+Les modifications notables de Vidora sont consignées ici. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement suit [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-### Ajouté
-- Documentation initiale du projet et de son périmètre fonctionnel.
-- Documentation des choix technologiques et des décisions d'architecture (ADR).
-- Instructions de contribution et règles de conduite communautaire.
-- Première configuration de l'intégration continue GitHub Actions.
-
-### En cours
-- Mise en place de l'architecture de l'application desktop.
-- Développement du scan et de l'indexation de la médiathèque.
-- Intégration du moteur de lecture multimédia.
-
-### À venir
-- Gestion des métadonnées et des informations des médias.
-- Télécommande web et mécanisme d'appairage.
-- Système d'extensions isolées.
-- Packaging de l'application pour Linux.
-
-<!--
-Lors de chaque modification, déplacez les éléments terminés dans une version datée.
-Exemple :
-
-## [1.0.0] - AAAA-MM-JJ
-
-### Ajouté
-- Nouvelle fonctionnalité.
-
 ### Modifié
-- Comportement modifié.
-
-### Corrigé
-- Bug corrigé.
+- Choix de la base fixé à SQLite avec Prisma ORM 7 et documenté dans l'ADR 003.
+- README, documentation technique et guide de contribution alignés sur le socle réellement présent.
+- Docker Compose limité aux services frontend et backend de développement.
 
 ### Supprimé
-- Fonctionnalité retirée.
+- Base PostgreSQL, schéma SQL de l'ancien dashboard et configuration Prisma 8 RC/PostgreSQL.
+- Comptes, rôles, widgets utilisateur et authentification OAuth de l'ancien dashboard.
+- Écrans de connexion et d'inscription associés.
 
-### Sécurité
-- Correction liée à la sécurité.
--->
+### En cours
+- Application desktop Tauri, intégration de libmpv, médiathèque SQLite et scan des sources.
+- CI GitHub Actions et génération automatique d'un paquet Linux.
