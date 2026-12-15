@@ -1,19 +1,22 @@
 # Changelog
 
-Les modifications notables de Vidora sont consignées ici. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement suit [SemVer](https://semver.org/lang/fr/).
+Les changements notables de Vidora sont consignés ici. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement suit [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Ajouté
+- Documentation de la stack cible et des décisions d'architecture dans les ADR.
+- Démarrage du socle frontend et backend avec Docker Compose.
+
 ### Modifié
-- Choix de la base fixé à SQLite avec Prisma ORM 7 et documenté dans l'ADR 003.
-- README, documentation technique et guide de contribution alignés sur le socle réellement présent.
-- Docker Compose limité aux services frontend et backend de développement.
+- Stack cible définie pour un media center Linux : Tauri 2/Rust, React/TypeScript, NestJS et libmpv.
+- Base de données choisie : SQLite avec Prisma ORM 7, à la place de PostgreSQL. SQLite convient au catalogue local, fonctionne hors connexion et ne nécessite pas de serveur à maintenir. La base métier et ses migrations restent à implémenter.
+- README, documentation technique et guide de contribution alignés sur le socle présent et la stack cible.
 
 ### Supprimé
-- Base PostgreSQL, schéma SQL de l'ancien dashboard et configuration Prisma 8 RC/PostgreSQL.
-- Comptes, rôles, widgets utilisateur et authentification OAuth de l'ancien dashboard.
-- Écrans de connexion et d'inscription associés.
+- PostgreSQL, son conteneur et le schéma de base hérités de l'ancien dashboard.
+- Authentification OAuth, comptes, rôles, widgets et écrans de connexion/inscription associés.
 
-### En cours
+### À venir
 - Application desktop Tauri, intégration de libmpv, médiathèque SQLite et scan des sources.
 - CI GitHub Actions et génération automatique d'un paquet Linux.

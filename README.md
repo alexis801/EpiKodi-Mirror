@@ -56,7 +56,8 @@ Docker Compose ne fournit pas de base de données : SQLite sera un fichier local
 
 ## Documentation
 
-- [Choix de stack et architecture](Docs/TechnicalChoices.md)
+- [Choix de stack et architecture](Docs/Choix-Techniques.md)
+- [Changelog](CHANGELOG.md)
 - [Index des décisions d'architecture](Docs/Adr/README.md)
 - [Contribution](CONTRIBUTING.md)
 

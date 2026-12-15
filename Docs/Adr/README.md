@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-Ce dossier contient les décisions d'architecture du projet EpiKodi. La stack complète est présentée dans [TechnicalChoices.md](../TechnicalChoices.md).
+Ce dossier contient les décisions d'architecture du projet EpiKodi. La stack complète est présentée dans [Choix-Techniques.md](../Choix-Techniques.md).
 
 ## Convention
 
