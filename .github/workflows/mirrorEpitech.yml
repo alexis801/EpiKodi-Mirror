@@ -28,10 +28,10 @@ jobs:
 
       - name: Push branch or tag to school
         env:
-          SCHOOL_REPO_TOKEN: ${{ secrets.SCHOOL_REPO }}
+          SCHOOL_REPO: ${{ secrets.SCHOOL_REPO }}
         run: |
           git remote add school https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-6.git
-          AUTH_HEADER="$(printf 'x-access-token:%s' "$SCHOOL_REPO_TOKEN" | base64 -w0)"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$SCHOOL_REPO" | base64 -w0)"
           git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${AUTH_HEADER}"
 
           if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
