@@ -4,7 +4,9 @@ import { AppModule } from './app.module';
 
 describe('AppModule', () => {
   it('compile le module racine', async () => {
-    const moduleRef = await Test.createTestingModule({imports: [AppModule], }).compile();
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
 
     expect(moduleRef).toBeDefined();
     await moduleRef.close();
