@@ -1,14 +1,23 @@
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { describe, it } from 'vitest';
 import { AppModule } from './app.module';
 
 describe('AppModule', () => {
-  it('compile le module racine', async () => {
+  it('expose le contrôle de santé local et protège l’arrêt du backend', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
+    const app: INestApplication = moduleRef.createNestApplication();
+    await app.init();
 
-    expect(moduleRef).toBeDefined();
-    await moduleRef.close();
+    await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200)
+      .expect({ status: 'ok' });
+    await request(app.getHttpServer()).post('/internal/shutdown').expect(401);
+
+    await app.close();
   });
 });
