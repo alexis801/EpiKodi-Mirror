@@ -1,25 +1,20 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { EpiKodiPage } from './pages/EpiKodiPage';
-import { ProtectedRoute } from './components/ProtectedRoute';
-
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <EpiKodiPage />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
+    <main className="app-shell">
+      <header className="brand">
+        <p className="brand-label">MEDIA CENTER · LINUX</p>
+        <h1>Vidora</h1>
+      </header>
+
+      <section className="welcome" aria-labelledby="welcome-title">
+        <p className="eyebrow">Votre cinéma à la maison</p>
+        <h2 id="welcome-title">Bienvenue sur Vidora</h2>
+        <p>
+          Le catalogue et le lecteur seront disponibles ici. Le socle de
+          l’application est en cours de construction.
+        </p>
+      </section>
+    </main>
   );
 }
 
