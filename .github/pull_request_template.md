@@ -9,14 +9,18 @@ Closes #
 ## Comment tester
 
 ```bash
+# Frontend
+(cd frontend && npm run lint && npm run format:check && npm run build)
 
+# Backend
+(cd backend && npm run lint && npm run format:check && npm test && npm run build)
 ```
 
 ## Checklist
 
 - [ ] La branche suit la convention `type/nomCourt` (ex. `feat/libraryScan`)
 - [ ] Les commits suivent Conventional Commits
-- [ ] `npm run lint`, `npm run format:check`, `npm test` et `npm run build` passent en local
-- [ ] Tests ajoutés ou mis à jour
-- [ ] Documentation mise à jour si besoin (`Docs/`, README, CHANGELOG)
+- [ ] Les vérifications pertinentes passent (`frontend/` et/ou `backend/`)
+- [ ] Tests ajoutés ou mis à jour si nécessaire
+- [ ] Documentation mise à jour si besoin (`docs/`, README, CHANGELOG)
 - [ ] Accessibilité vérifiée si l'interface change (navigation clavier, focus visible, contraste)

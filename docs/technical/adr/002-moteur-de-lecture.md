@@ -1,12 +1,12 @@
 # ADR 002 — Moteur de lecture audio/vidéo
 
-- **Statut :** Accepted (mode d'affichage de la vidéo à valider par prototype)
+- **Statut :** Acceptée (mode d'affichage de la vidéo à valider par prototype)
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
 ## Contexte
 
-Le media center doit lire les formats audio et vidéo courants (MP4, MKV, WebM), permettre le choix de la piste audio et des sous-titres SRT, reprendre une lecture à sa position précédente et enchaîner les épisodes.
+Le centre multimédia doit lire les formats audio et vidéo courants (MP4, MKV, WebM), permettre le choix de la piste audio et des sous-titres SRT, reprendre une lecture à sa position précédente et enchaîner les épisodes.
 
 Le cahier des charges impose une vraie bibliothèque de lecture. Le lecteur HTML de la WebView, y compris dans une application Tauri, est exclu.
 
@@ -20,11 +20,11 @@ Le cahier des charges impose une vraie bibliothèque de lecture. Le lecteur HTML
 
 Utiliser **libmpv**, pilotée par la **couche Rust** de Tauri.
 
-- Le frontend React envoie ses commandes (lecture, pause, avance, piste audio, sous-titres) par des **Tauri Commands**.
-- Le backend NestJS recevra les commandes de la télécommande. Le canal de contrôle entre NestJS et la couche Rust reste à définir ; le HTTP loopback de l'ADR-001 sert actuellement à React pour joindre l'API, pas au contrôle du lecteur.
-- La couche Rust diffuse les événements de libmpv (position, durée, état, fin de fichier) au frontend et au backend. Le backend les relaie aux téléphones par WebSocket et enregistre la position pour la reprise de lecture.
+- L'interface React enverra ses commandes (lecture, pause, avance, piste audio, sous-titres) à Rust par des commandes Tauri.
+- Le serveur NestJS recevra les commandes de la télécommande. Le canal entre NestJS et Rust reste à définir ; l'API HTTP locale de l'ADR-001 sert actuellement à l'interface pour joindre le serveur.
+- La couche Rust diffusera les événements de libmpv (position, durée, état, fin de fichier) à l'interface et au serveur. Celui-ci les relaiera aux téléphones par WebSocket et enregistrera la position pour la reprise de lecture.
 
-Le frontend ne décode jamais de média.
+L'interface ne décode jamais de média.
 
 ### Affichage de la vidéo (à valider)
 

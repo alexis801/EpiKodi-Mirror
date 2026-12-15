@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 
 const backendDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rootDir = resolve(backendDir, '..');
-const sidecarDir = join(rootDir, 'Frontend', 'src-tauri', 'binaries');
+const sidecarDir = join(rootDir, 'frontend', 'src-tauri', 'binaries');
 const distDir = join(backendDir, 'dist');
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options });

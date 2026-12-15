@@ -2,11 +2,11 @@ name: vidora-dev
 
 services:
   backend:
-    build: ./Backend
+    build: ./backend
     working_dir: /usr/src/app
     command: npm run start:dev
     volumes:
-      - ./Backend:/usr/src/app
+      - ./backend:/usr/src/app
       - backend_node_modules:/usr/src/app/node_modules
     environment:
       PORT: 8080
@@ -14,11 +14,11 @@ services:
       - "8080:8080"
 
   frontend:
-    build: ./Frontend
+    build: ./frontend
     working_dir: /usr/src/app
     command: npm run dev
     volumes:
-      - ./Frontend:/usr/src/app
+      - ./frontend:/usr/src/app
       - frontend_node_modules:/usr/src/app/node_modules
     ports:
       - "5174:5174"

@@ -1,6 +1,6 @@
 # ADR 009 — Format du thème
 
-- **Statut :** Accepted
+- **Statut :** Acceptée
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 

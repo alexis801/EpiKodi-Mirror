@@ -8,9 +8,6 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-Frontend/src-tauri/target
-Frontend/src-tauri/gen
-Frontend/src-tauri/binaries/vidora-backend-*
 dist
 dist-ssr
 *.local
@@ -85,6 +82,11 @@ pids
 *.sqlite
 *.sqlite3
 /data/
+
+# Tauri build output and generated metadata
+/frontend/src-tauri/target/
+/frontend/src-tauri/gen/schemas/
+/frontend/src-tauri/binaries/vidora-backend-*
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

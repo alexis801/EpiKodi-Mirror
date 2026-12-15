@@ -1,6 +1,6 @@
 # ADR 003 — Base de données et accès aux données
 
-- **Statut :** Accepted
+- **Statut :** Acceptée
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
@@ -8,7 +8,7 @@
 
 Vidora est une application de salon installée sur une machine Linux. Elle doit conserver les sources, les médias reconnus (films, séries, saisons, épisodes, artistes, albums, morceaux), les métadonnées, les favoris, l'état vu/non vu, les positions de reprise, les extensions installées et les téléphones appairés. Elle doit pouvoir fonctionner sans connexion internet et sans service à installer chez l'utilisateur.
 
-Le dépôt contenait une base PostgreSQL, son conteneur Docker et un schéma de comptes, rôles, widgets et connexions OAuth hérités d'un dashboard. Ces éléments ne correspondent pas au modèle d'un media center local et ont été retirés.
+Le dépôt contenait une base PostgreSQL, son conteneur Docker et un schéma de comptes, rôles, modules d’accueil et connexions OAuth hérités d'un tableau de bord. Ces éléments ne correspondent pas au modèle d'un centre multimédia local et ont été retirés.
 
 ## Options envisagées
 
@@ -20,14 +20,14 @@ Le dépôt contenait une base PostgreSQL, son conteneur Docker et un schéma de 
 
 Utiliser **SQLite avec Prisma ORM 7**, via l'adaptateur `@prisma/adapter-better-sqlite3`.
 
-- Le backend NestJS est l'unique processus qui écrit dans la base. L'interface et la télécommande passent par l'API ; les extensions n'accèdent jamais directement à SQLite.
+- Le serveur NestJS est l'unique processus qui écrit dans la base. L'interface et la télécommande passent par l'API ; les extensions n'accèdent jamais directement à SQLite.
 - Le fichier se trouve dans le répertoire de données de l'utilisateur (`$XDG_DATA_HOME/Vidora/library.db`, ou le répertoire de données Linux par défaut si la variable n'est pas définie).
 - Prisma et ses migrations versionnées sont la source du schéma. Les données de démonstration et le schéma métier seront ajoutés avec l'implémentation de la médiathèque.
 - Les médias restent dans leurs dossiers d'origine. Les images récupérées sont dans le cache utilisateur, pas dans la base.
 - Les secrets (identifiants SMB, signature JWT) ne sont pas stockés en base ; ils sont gérés par le trousseau système (ADR-008).
 - Docker Compose ne démarre pas de serveur de base de données. Le fichier SQLite est créé et utilisé par l'application sur l'hôte.
 
-PostgreSQL sera reconsidéré seulement si le périmètre devient un service central multi-utilisateur ou un catalogue partagé entre plusieurs media centers.
+PostgreSQL sera reconsidéré seulement si le périmètre devient un service central multi-utilisateur ou un catalogue partagé entre plusieurs centres multimédias.
 
 ## Conséquences
 

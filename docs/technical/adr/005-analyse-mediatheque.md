@@ -1,6 +1,6 @@
 # ADR 005 — Analyse et surveillance de la médiathèque
 
-- **Statut :** Accepted (méthode d'accès SMB à valider par prototype)
+- **Statut :** Acceptée (méthode d'accès SMB à valider par prototype)
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
@@ -43,7 +43,7 @@ Adopter l'**approche hybride** :
 Le montage système (`mount.cifs`) est exclu : il demande les droits administrateur et un fichier d'identifiants en clair. L'accès doit se faire en espace utilisateur. Candidats à comparer par prototype :
 
 1. **GVfs (`gio mount smb://…`)** : montage utilisateur sans droits root. Le partage apparaît comme un dossier lisible par Node.js et par libmpv.
-2. **Client SMB intégré** (bibliothèque Node.js ou Rust) : lecture directe du partage par le backend, puis transmission du flux au lecteur.
+2. **Client SMB intégré** (bibliothèque Node.js ou Rust) : lecture directe du partage par le serveur, puis transmission du flux au lecteur.
 3. **Lecture `smb://` par libmpv** : possible seulement si FFmpeg est compilé avec libsmbclient. Ça ne couvre que la lecture, pas le scan.
 
 Les identifiants sont fournis à ce mécanisme depuis le trousseau (ADR-008), jamais écrits dans un fichier.

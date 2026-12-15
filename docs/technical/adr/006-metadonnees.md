@@ -1,6 +1,6 @@
 # ADR 006 — Reconnaissance et métadonnées des médias
 
-- **Statut :** Accepted
+- **Statut :** Acceptée
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
@@ -32,7 +32,7 @@ Adopter l'**approche combinée**.
 | Artistes, albums | **MusicBrainz** | Maximum 1 requête par seconde ; `User-Agent` identifiant l'application et un contact |
 | Pochettes d'albums | **Cover Art Archive** | Images récupérées à partir de l'identifiant MusicBrainz de l'album |
 
-La clé TMDB est injectée au moment du build depuis les secrets GitHub, ou saisie par l'utilisateur dans les réglages (et stockée dans le trousseau, ADR-008). Elle n'apparaît jamais dans le dépôt.
+La clé TMDB est injectée à la compilation depuis les secrets GitHub, ou saisie par l'utilisateur dans les réglages (et stockée dans le trousseau, ADR-008). Elle n'apparaît jamais dans le dépôt.
 
 ### Cache et hors connexion
 - Les métadonnées sont enregistrées en base et les images dans le répertoire de cache de l'utilisateur.

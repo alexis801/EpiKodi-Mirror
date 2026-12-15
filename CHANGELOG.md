@@ -4,6 +4,9 @@ Les changements notables de Vidora sont consignés ici. Le format suit [Keep a C
 
 ## [Unreleased]
 
+### Modifié
+- Documentation réorganisée en français sous `docs/user`, `docs/technical`, `docs/technical/adr` et `docs/extensions`.
+
 ### Ajouté
 - Prototype Tauri plein écran avec backend NestJS embarqué en sidecar Node SEA et contrôle de santé HTTP local.
 - Contrôle de santé backend testé et arrêt HTTP protégé par un jeton.
