@@ -2,7 +2,7 @@
 
 ## Notre engagement
 
-En tant que contributeurs et responsables du projet EpiKodi, nous nous engageons à faire de la participation au projet une expérience respectueuse et accueillante pour toutes et tous, indépendamment de l'âge, de la situation de handicap, de l'apparence physique, de l'origine, de l'identité ou de l'expression de genre, du niveau d'expérience, de la nationalité, de l'apparence personnelle, de la religion ou de l'orientation sexuelle.
+En tant que contributeurs et responsables du projet Vidora, nous nous engageons à faire de la participation au projet une expérience respectueuse et accueillante pour toutes et tous, indépendamment de l'âge, de la situation de handicap, de l'apparence physique, de l'origine, de l'identité ou de l'expression de genre, du niveau d'expérience, de la nationalité, de l'apparence personnelle, de la religion ou de l'orientation sexuelle.
 
 Nous souhaitons maintenir un environnement ouvert, respectueux et constructif pour les échanges, les contributions et les retours.
 
@@ -41,7 +41,7 @@ Pour signaler un comportement contraire à ce code, contactez les responsables d
 
 ## Portée
 
-Ce code s'applique aux espaces du projet EpiKodi, notamment aux issues, Pull Requests, discussions, revues de code et événements liés au projet. Il s'applique également lorsqu'une personne représente le projet dans un espace public.
+Ce code s'applique aux espaces du projet Vidora, notamment aux issues, Pull Requests, discussions, revues de code et événements liés au projet. Il s'applique également lorsqu'une personne représente le projet dans un espace public.
 
 ## Attribution
 
