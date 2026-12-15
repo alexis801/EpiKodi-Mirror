@@ -5,7 +5,7 @@ Ce guide décrit le déroulement et les conventions de contribution au dépôt.
 ## Avant de commencer
 
 - Consultez le [README](README.md) pour le démarrage du socle.
-- Consultez les [choix technologiques](Docs/Choix-Techniques.md) et les [ADR](Docs/Adr/README.md) avant de modifier l'architecture.
+- Consultez les [choix techniques](docs/technical/choix-techniques.md) et les [décisions d'architecture](docs/technical/adr/README.md) avant de modifier l'architecture.
 - Les décisions importantes doivent être consignées dans un nouvel ADR. Ne réécrivez pas un ADR accepté pour effacer une décision antérieure ; créez-en un nouveau qui le remplace.
 - N'ajoutez pas de secret, de média non libre ou de dépendance sans expliquer sa nécessité.
 
@@ -48,12 +48,12 @@ Les versions suivent le [versionnement sémantique](https://semver.org/lang/fr/)
 
 ## Vérifications
 
-Dans `Backend/` et dans `Frontend/` :
+Dans `backend/` et dans `frontend/` :
 
 ```bash
 npm run lint           # oxlint
 npm run format:check   # Prettier (npm run format pour corriger)
-npm test               # Vitest (Backend uniquement pour l'instant)
+npm test               # Vitest (backend uniquement pour l'instant)
 npm run build
 ```
 
