@@ -1,0 +1,21 @@
+name: Documentation
+description: Signaler une documentation manquante, fausse ou peu claire
+labels: ["type:docs"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page ou fichier concerné
+      placeholder: docs/user/README.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Ce qui manque ou est incorrect
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Correction proposée
