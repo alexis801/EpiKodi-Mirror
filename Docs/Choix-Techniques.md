@@ -1,6 +1,6 @@
 # Choix technologiques — Vidora
 
-Ce document décrit la stack retenue et distingue les choix d'architecture de leur état d'implémentation. Le socle actuel est React/Vite et NestJS ; l'application desktop, la base métier, le scan et la lecture restent à construire.
+Ce document décrit la stack retenue et distingue les choix d'architecture de leur état d'implémentation. Le dépôt contient React/Vite, NestJS et le prototype desktop Tauri avec son sidecar Node SEA. La base métier, le scan et la lecture restent à construire.
 
 ## Choix de la base de données
 
@@ -19,7 +19,7 @@ Les médias restent dans leurs dossiers d'origine. SQLite contient les sources, 
 | Application de salon | Tauri 2 + Rust | Application Linux légère, accès natif et intégration de libmpv |
 | Interface | React + TypeScript + Vite | Base UI existante, composants partagés et page web pour la télécommande |
 | Backend local | NestJS + TypeScript | Modules séparés pour médiathèque, API, lecture et extensions |
-| Runtime backend | Node.js embarqué en sidecar Tauri | Évite d'exiger une installation Node.js chez l'utilisateur |
+| Runtime backend | Node SEA 24 compilé depuis NestJS avec esbuild et postject, lancé comme sidecar Tauri | Évite d'exiger une installation Node.js chez l'utilisateur |
 | Données | SQLite + Prisma ORM 7 + adaptateur `better-sqlite3` | Base fichier locale, typage et migrations sans service externe |
 | Lecture | libmpv pilotée par Rust | Moteur natif obligatoire ; la WebView ne lit pas la vidéo |
 | Fichiers locaux | `node:fs` + Chokidar | Scan initial, détection des changements et rescan de contrôle |
@@ -44,9 +44,9 @@ Les versions précises des nouvelles dépendances seront verrouillées dans les 
 flowchart LR
     Phone["Téléphone\nNavigateur"] -->|REST / WebSocket| API
     subgraph Desktop["Application Linux Tauri"]
-        UI["Interface React"] -->|Tauri Commands| Rust["Rust"]
+        UI["Interface React"] -->|Commande pour obtenir l'URL puis HTTP loopback| API
         Rust --> MPV["libmpv"]
-        Rust -->|Socket Unix| API["NestJS\nAPI et médiathèque"]
+        Rust -->|Lance et arrête le sidecar| API["NestJS\nAPI et médiathèque"]
     end
     API --> SQLite[("SQLite local")]
     API --> FS["Dossiers locaux / SMB"]
@@ -58,11 +58,11 @@ Le navigateur du téléphone contacte l'API sur le réseau local après appairag
 
 ## État du dépôt et prochaines validations
 
-Le socle présent contient React/Vite et NestJS. Le code d'authentification hérité du dashboard a été retiré. La configuration PostgreSQL et le schéma de comptes/widgets/OAuth ont été retirés. Tauri/Rust, libmpv et Prisma/SQLite sont des choix retenus, mais ne sont pas encore intégrés au code.
+Le dépôt contient React/Vite, NestJS et un prototype Tauri plein écran qui démarre le backend en sidecar Node SEA et attend son contrôle de santé. Le code d'authentification hérité du dashboard, PostgreSQL et son ancien schéma ont été retirés. libmpv et Prisma/SQLite restent des choix retenus, mais ne sont pas encore intégrés au code. La compilation et le lancement graphique Tauri doivent être validés sur un Linux équipé de GTK/WebKitGTK.
 
 Les prototypes à réaliser sont :
 
-1. Construire une fenêtre Tauri plein écran et vérifier la surface de rendu libmpv sous X11 et Wayland.
+1. Vérifier la fenêtre Tauri plein écran sous X11 et Wayland, puis valider la surface de rendu libmpv.
 2. Créer le schéma SQLite de la médiathèque et initialiser les migrations Prisma au démarrage.
 3. Vérifier la lecture des médias sur dossiers locaux et partages SMB sans droits administrateur.
 4. Construire le paquet `.deb` en CI avec le sidecar Node.js et les bibliothèques système requises.

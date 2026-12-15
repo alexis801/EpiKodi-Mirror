@@ -27,15 +27,15 @@ Produire un **paquet `.deb`** avec le bundler Tauri. Une **AppImage** pourra êt
 
 ### Contenu du paquet
 - Le binaire Tauri et l'interface React compilée.
-- Le **sidecar** : binaire Node.js officiel, build NestJS, dépendances de production et module natif `better-sqlite3` compilé pour cette version de Node.js.
+- Le **sidecar** : exécutable Node SEA 24 contenant le backend NestJS regroupé ; les futurs modules natifs devront être embarqués avec une procédure adaptée.
 - Dépendances déclarées : `libmpv2`, `libwebkit2gtk-4.1-0`, `libsecret-1-0`.
 
 ### Pipeline GitHub Actions
 
 | Déclencheur | Étapes |
 |---|---|
-| Pull request | oxlint, `prettier --check`, `cargo fmt --check`, `cargo clippy -- -D warnings`, Vitest, `cargo test`, Playwright (télécommande), build |
-| Merge sur `main` | Étapes ci-dessus + `tauri build` → paquet `.deb` publié en artefact |
+| Pull request vers `main` ou `dev` | Lint, formatage, test backend, builds frontend/backend et build Linux Tauri du paquet `.deb` |
+| Push sur `main` ou `dev` | Mêmes vérifications ; le paquet `.deb` est téléversé en artefact |
 | Tag `vX.Y.Z` | Paquet joint à une release GitHub (bonus) |
 
 - Les vérifications sont déclarées **obligatoires** dans la protection de la branche `main`.
@@ -52,7 +52,7 @@ Produire un **paquet `.deb`** avec le bundler Tauri. Une **AppImage** pourra êt
 
 ### Négatives et risques
 - Le `.deb` cible Debian/Ubuntu. Les autres distributions attendront l'AppImage.
-- La version de Node.js embarquée et `better-sqlite3` doivent rester compatibles : la CI doit les compiler ensemble.
+- Node SEA et le sidecar doivent être construits avec la version de Node.js ciblée (Node 24) ; les modules natifs futurs devront être compilés pour le même runtime.
 - Les tests desktop (WebdriverIO + `tauri-driver`) demandent un serveur d'affichage virtuel (Xvfb) dans la CI.
 
 ## Validation

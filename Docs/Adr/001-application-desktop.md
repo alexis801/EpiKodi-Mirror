@@ -1,6 +1,6 @@
 # ADR 001 — Application desktop Linux
 
-- **Statut :** Accepted
+- **Statut :** Accepted (prototype Tauri et sidecar intégré ; validation graphique Linux à compléter)
 - **Date :** 2026-11-17
 - **Décideurs :** Équipe projet
 
@@ -21,18 +21,21 @@ Il faut choisir comment empaqueter l'application, comment exécuter le backend c
 Utiliser **Tauri 2** :
 
 - la fenêtre Tauri affiche l'interface React en plein écran ;
-- la couche **Rust** pilote libmpv (ADR-002), accède au trousseau (ADR-008) et gère le cycle de vie du backend ;
-- le backend NestJS tourne dans un **binaire Node.js embarqué**, déclaré comme *sidecar* Tauri, lancé au démarrage de l'application et arrêté à sa fermeture ;
-- le frontend appelle la couche native par des **Tauri Commands** ;
-- le backend et la couche Rust communiquent par un **socket Unix** échangeant des messages JSON.
+- la couche **Rust** pilote libmpv (ADR-002), accède au trousseau (ADR-008) et supervise le backend ;
+- le backend NestJS est compilé en un script CommonJS puis embarqué dans un exécutable Node SEA 24, déclaré comme *sidecar* Tauri ;
+- Tauri choisit un port local disponible et lance le sidecar avec ce port et un jeton d'arrêt aléatoire ;
+- le frontend récupère l'URL via une commande Tauri, puis communique avec NestJS en HTTP sur `127.0.0.1` ;
+- le backend n'écoute que sur l'interface loopback. Il accepte l'arrêt uniquement avec le jeton privé transmis par Tauri.
 
 ### Cycle de vie du sidecar
 
-1. Tauri crée un répertoire d'exécution privé (`$XDG_RUNTIME_DIR/<produit>/`) et y ouvre le socket Unix.
-2. Tauri lance le sidecar Node.js en lui passant le chemin du socket et le port de l'API par variables d'environnement.
-3. Tauri attend que le backend réponde à un contrôle de santé avant d'afficher l'interface.
-4. Si le backend s'arrête de façon inattendue, Tauri l'indique à l'utilisateur et le relance.
-5. À la fermeture, Tauri demande un arrêt propre, puis termine le processus après un délai.
+1. Tauri réserve un port loopback et crée un jeton aléatoire pour l'arrêt.
+2. Tauri démarre le sidecar en lui passant `PORT` et `VIDORA_SHUTDOWN_TOKEN`.
+3. Tauri attend `/api/health` avant de terminer son initialisation et d'afficher l'interface.
+4. React obtient l'URL du backend avec la commande Tauri `backend_url` et vérifie l'état via `/api/health`. Tauri signale à l'interface l'arrêt inattendu du sidecar.
+5. À la fermeture, Tauri appelle `POST /internal/shutdown`. NestJS ferme son application avec `app.close()` ; Tauri termine le processus après un court délai si nécessaire.
+
+Le redémarrage automatique après une panne inattendue n'est pas encore implémenté.
 
 ## Conséquences
 
@@ -43,12 +46,12 @@ Utiliser **Tauri 2** :
 - Le backend utilise sa propre version de Node.js, indépendante de celle du système.
 
 ### Négatives et risques
-- Deux runtimes à maintenir (Rust et Node.js) et un protocole à documenter entre eux.
-- Le paquet doit contenir Node.js, le build NestJS et ses modules natifs (ADR-010).
+- Deux runtimes à maintenir (Rust et Node.js) ; le contrôle local utilise HTTP loopback et une commande Tauri pour découvrir le port.
+- La génération du sidecar utilise Node SEA, esbuild et postject. Les dépendances natives Node devront être embarquées séparément si elles sont ajoutées.
 - La WebView Linux (WebKitGTK) diffère de Chromium : l'interface doit y être testée (WebdriverIO + `tauri-driver`).
 
 ## Validation
 
-- Prototype : la fenêtre s'ouvre en plein écran, le sidecar démarre, l'interface reçoit une réponse du backend.
-- Fermeture de l'application : aucun processus Node.js ne reste actif.
-- Le paquet `.deb` produit fonctionne sur une machine Linux sans Node.js installé.
+- Le binaire SEA a été généré et son endpoint de santé testé ; l'arrêt authentifié termine le processus.
+- Le build Tauri et l'ouverture de la fenêtre restent à valider sur Linux avec les dépendances système WebKitGTK/GTK installées.
+- Le paquet `.deb` et l'absence de dépendance à Node.js système restent à valider avec le build Tauri.

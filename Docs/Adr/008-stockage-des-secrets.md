@@ -24,7 +24,7 @@ Le cahier des charges impose que les identifiants des partages soient stockés d
 
 Stocker les secrets dans le **trousseau du système via libsecret / Secret Service**.
 
-- L'accès au trousseau est fait par la **couche Rust** de Tauri. Le backend NestJS demande ou enregistre un secret par le socket Unix (ADR-001).
+- L'accès au trousseau est fait par la **couche Rust** de Tauri. Le canal par lequel le backend lui demandera un secret reste à définir ; le HTTP loopback de l'ADR-001 ne transporte pas de secrets de trousseau.
 - La base SQLite ne contient qu'un **identifiant de référence**, jamais le secret.
 - Les secrets n'apparaissent ni dans les journaux, ni dans les messages d'erreur, ni dans les réponses de l'API.
 - **Sans trousseau disponible** (session sans Secret Service) : le secret n'est pas enregistré. Il est demandé à l'utilisateur pour la session en cours, et l'utilisateur est informé de la limite.
