@@ -4,7 +4,7 @@
 
 Vidora est un media center Linux conçu pour parcourir et lire une médiathèque locale ou réseau depuis une interface de salon. Le sujet pédagogique appelle le projet « EpiKodi » ; ce nom n'est pas le nom du produit.
 
-**État actuel :** socle de développement en cours. Le dépôt contient la base React/Vite et NestJS. Le client Tauri, le lecteur libmpv, le scan de médiathèque et la base métier SQLite restent à implémenter.
+**État actuel :** le dépôt contient React/Vite, NestJS et un prototype Tauri qui démarre le backend sous forme de sidecar Node SEA. La base métier SQLite, le scan de médiathèque et le lecteur libmpv restent à implémenter. Le lancement graphique Tauri doit encore être validé sur une machine Linux équipée de GTK/WebKitGTK.
 
 ## Captures
 
@@ -40,6 +40,7 @@ La base et ses sauvegardes iront dans le répertoire de données de l'utilisateu
 - Git
 - Node.js 24 et npm 11
 - Optionnel : Docker Engine et Docker Compose v2, pour lancer les services en conteneurs
+- Pour l'application desktop : Rust stable et les dépendances système [requises par Tauri sous Linux](https://v2.tauri.app/start/prerequisites/#linux)
 
 ## Installation
 
@@ -79,6 +80,20 @@ Pour lancer les deux services avec Docker Compose :
 
 ```bash
 docker compose up --build
+```
+
+Pour lancer l'application Tauri avec le backend embarqué :
+
+```bash
+cd Backend && npm ci
+cd ../Frontend && npm ci
+npm run tauri:dev
+```
+
+Pour produire le paquet Linux `.deb` :
+
+```bash
+npm run tauri:build
 ```
 
 Docker Compose ne fournit pas de base de données : SQLite sera un fichier local géré par le backend. À ce stade, le dépôt ne fournit pas encore le parcours de scan et de lecture ni la médiathèque de démonstration.

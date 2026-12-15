@@ -4,10 +4,15 @@ Les changements notables de Vidora sont consignés ici. Le format suit [Keep a C
 
 ## [Unreleased]
 
+### Ajouté
+- Prototype Tauri plein écran avec backend NestJS embarqué en sidecar Node SEA et contrôle de santé HTTP local.
+- Contrôle de santé backend testé et arrêt HTTP protégé par un jeton.
+- Build Linux Tauri ajouté à la CI avec publication du paquet `.deb` en artefact.
+
 ### À venir
-- Application desktop Tauri, intégration de libmpv, médiathèque SQLite et scan des sources.
+- Intégration de libmpv, médiathèque SQLite et scan des sources.
 - Reconnaissance des noms de fichiers et enrichissement des métadonnées.
-- Génération automatique d'un paquet Linux par la CI.
+- Validation du paquet Linux et de l'ouverture de l'application sur une machine Linux.
 
 ## [0.1.0] - 2026-12-15
 

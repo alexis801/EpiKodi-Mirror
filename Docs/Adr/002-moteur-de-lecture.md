@@ -21,7 +21,7 @@ Le cahier des charges impose une vraie bibliothèque de lecture. Le lecteur HTML
 Utiliser **libmpv**, pilotée par la **couche Rust** de Tauri.
 
 - Le frontend React envoie ses commandes (lecture, pause, avance, piste audio, sous-titres) par des **Tauri Commands**.
-- Le backend NestJS, qui reçoit les commandes de la télécommande, les transmet à Rust par le **socket Unix + JSON**.
+- Le backend NestJS recevra les commandes de la télécommande. Le canal de contrôle entre NestJS et la couche Rust reste à définir ; le HTTP loopback de l'ADR-001 sert actuellement à React pour joindre l'API, pas au contrôle du lecteur.
 - La couche Rust diffuse les événements de libmpv (position, durée, état, fin de fichier) au frontend et au backend. Le backend les relaie aux téléphones par WebSocket et enregistre la position pour la reprise de lecture.
 
 Le frontend ne décode jamais de média.
@@ -44,7 +44,7 @@ Le prototype doit choisir entre A et B. Le choix sera ajouté à cet ADR.
 
 ### Négatives et risques
 - Dépendance native : `libmpv2` doit être déclarée dans le paquet `.deb` ou embarquée dans l'AppImage.
-- Le protocole JSON entre NestJS et Rust doit être versionné et testé.
+- Le canal de contrôle entre NestJS et Rust reste à choisir, versionner et tester avant l'intégration de la télécommande.
 - L'affichage de la vidéo doit être testé sous X11 et sous Wayland.
 
 ## Validation

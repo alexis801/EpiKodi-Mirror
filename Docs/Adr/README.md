@@ -20,7 +20,7 @@ Statuts :
 
 | ADR | Sujet | Statut |
 |---|---|---|
-| [001](001-application-desktop.md) | Application desktop Linux (Tauri 2 + sidecar Node.js) | Accepted |
+| [001](001-application-desktop.md) | Application desktop Linux (Tauri 2 + sidecar Node SEA) | Accepted, validation graphique Linux à compléter |
 | [002](002-moteur-de-lecture.md) | Moteur de lecture (libmpv piloté par Rust) | Accepted, affichage vidéo à valider |
 | [003](003-base-de-donnees.md) | Base de données (SQLite + Prisma 7) | Accepted |
 | [004](004-api-telecommande.md) | API de contrôle et appairage (REST + WebSocket, JWT) | Accepted |

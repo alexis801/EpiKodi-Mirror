@@ -8,6 +8,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+Frontend/src-tauri/target
+Frontend/src-tauri/gen
+Frontend/src-tauri/binaries/vidora-backend-*
 dist
 dist-ssr
 *.local
