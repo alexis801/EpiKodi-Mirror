@@ -1,0 +1,45 @@
+name: Fonctionnalité
+description: Proposer une nouvelle fonctionnalité ou une amélioration
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Quel problème cela résout, et pour qui.
+      placeholder: En tant qu'utilisateur, je veux… afin de…
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      placeholder: |
+        - [ ] …
+        - [ ] Tests ajoutés
+        - [ ] Documentation mise à jour
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Partie concernée
+      options:
+        - Médiathèque
+        - Métadonnées
+        - Lecteur
+        - Interface TV
+        - Télécommande
+        - API
+        - Extensions
+        - Thème
+        - Base de données
+        - Infra / CI
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: Bug
+description: Signaler un comportement anormal de Vidora
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Ce qui se passe, en une ou deux phrases.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir…
+        2. Appuyer sur…
+        3. Constater…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Partie concernée
+      options:
+        - Médiathèque
+        - Métadonnées
+        - Lecteur
+        - Interface TV
+        - Télécommande
+        - API
+        - Extensions
+        - Thème
+        - Base de données
+        - Infra / CI
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version ou commit
+      placeholder: v0.1.0 ou c939076
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux ou captures d'écran
