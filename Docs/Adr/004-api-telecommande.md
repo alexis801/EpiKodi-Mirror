@@ -50,7 +50,7 @@ L'authentification par OAuth2 et par comptes utilisateurs est retirée. L'authen
 ### Négatives et risques
 - Sur le réseau local, les échanges passent en HTTP non chiffré. Cette limite est documentée : le jeton protège l'accès, pas la confidentialité du trafic.
 - Les déconnexions et reconnexions WebSocket doivent être gérées côté téléphone.
-- Le code d'authentification existant doit être nettoyé (stratégies OAuth, inscription, connexion).
+- Le code d'authentification OAuth et les écrans de connexion/inscription hérités du dashboard ont été retirés du socle.
 
 ## Validation
 

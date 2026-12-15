@@ -1,116 +1,75 @@
-# Choix technologiques — Media center
+# Choix technologiques — Vidora
 
-*Document du premier suivi. « EpiKodi » est le nom du sujet ; le nom du produit reste à choisir.*
+Ce document décrit la stack retenue et distingue les choix d'architecture de leur état d'implémentation. Le socle actuel est React/Vite et NestJS ; l'application desktop, la base métier, le scan et la lecture restent à construire.
 
-## 1. Objectif
+## Choix de la base de données
 
-Ce document présente la stack retenue pour développer le media center et justifie chaque choix, comme l'exige le cahier des charges. Le produit doit :
+**Décision : SQLite avec Prisma ORM 7**, selon l'ADR [003](Adr/003-base-de-donnees.md).
 
-- fonctionner comme une application de bureau Linux en plein écran ;
-- lire les médias avec une vraie bibliothèque native, jamais avec le lecteur intégré d'un navigateur ;
-- gérer une médiathèque locale et réseau (SMB), enrichie par des API publiques et consultable hors connexion ;
-- être pilotable depuis le navigateur d'un téléphone, après appairage ;
-- accueillir des extensions isolées dans des processus séparés ;
-- être distribué sous forme de paquet Linux produit automatiquement par la CI.
+Vidora s'exécute sur le PC du salon. Son catalogue est local, l'usage doit fonctionner hors connexion et aucun serveur de base de données ne doit être installé ou maintenu par l'utilisateur. SQLite stocke les données dans un fichier local et convient à ce modèle mono-instance. Prisma ORM 7 fournit le schéma typé et les migrations, avec un adaptateur SQLite `better-sqlite3`.
 
-Les décisions importantes sont détaillées dans les [ADR](Adr/README.md).
+PostgreSQL ajouterait un service et une configuration réseau sans avantage utile pour le périmètre actuel. Il deviendrait pertinent si Vidora évoluait vers un serveur multi-utilisateur ou un catalogue partagé entre plusieurs media centers. L'API du produit reste le seul point d'accès distant : la télécommande ne se connecte pas à SQLite.
 
-## 2. Stack technologique
+Les médias restent dans leurs dossiers d'origine. SQLite contient les sources, les chemins, les informations reconnues, les métadonnées et l'état de lecture. Les images sont conservées dans le cache de l'application. La base et le cache résident dans les répertoires de données et de cache de l'utilisateur Linux.
 
-| Domaine | Technologie | Justification |
+## Stack cible
+
+| Domaine | Choix | Motif |
 |---|---|---|
-| Desktop | Tauri 2 | Application de bureau Linux légère qui affiche l'interface web et fournit une couche native en Rust ([ADR-001](Adr/001-application-desktop.md)). |
-| Frontend | React + TypeScript + Vite | Interface de salon et télécommande en composants réutilisables ; base déjà maîtrisée par l'équipe. |
-| Backend | NestJS + TypeScript | Framework modulaire pour la médiathèque, l'API de contrôle et l'hôte d'extensions ; même langage que le frontend. |
-| Runtime backend | Node.js embarqué en sidecar | Le backend est livré avec sa propre version de Node.js, lancée et arrêtée par Tauri : aucune dépendance à la version de Node du système. |
-| Base de données | SQLite | Base embarquée dans un fichier local : aucun service à installer ni à démarrer chez l'utilisateur ([ADR-003](Adr/003-base-de-donnees.md)). |
-| ORM | Prisma 7 (stable) | Accès typé depuis TypeScript et migrations versionnées. Version stable plutôt qu'une release candidate. |
-| Adaptateur SQLite | `@prisma/adapter-better-sqlite3` | Adaptateur de pilote requis par Prisma 7 pour SQLite. |
-| Lecture multimédia | libmpv | Bibliothèque native de lecture : formats courants, pistes audio, sous-titres, contrôle programmatique ([ADR-002](Adr/002-moteur-de-lecture.md)). |
-| Intégration native | Rust | Couche native de Tauri : pilotage de libmpv, cycle de vie du sidecar, accès au trousseau système. |
-| Communication locale | Socket Unix + JSON | Canal entre le backend NestJS et la couche Rust (commandes du lecteur, événements, secrets). Local uniquement, non exposé au réseau. |
-| Communication frontend/native | Tauri Commands | Appels typés du frontend React vers la couche Rust. |
-| API distante | REST | Commandes ponctuelles de la télécommande : appairage, navigation, lecture, médiathèque ([ADR-004](Adr/004-api-telecommande.md)). |
-| Temps réel | WebSocket (`ws`) | Diffusion de l'état du lecteur et de la progression. `ws` via l'adaptateur NestJS, sans la surcouche Socket.IO. |
-| Scan local | Node.js `fs` + Chokidar | Parcours des dossiers et détection des ajouts, modifications et suppressions ([ADR-005](Adr/005-analyse-mediatheque.md)). |
-| Scan réseau | SMB/CIFS + rescan périodique | Les partages réseau ne remontent pas d'événements fiables : ils sont rescannés périodiquement. |
-| Tags audio | `music-metadata` | Lecture des tags (artiste, album, piste, durée, pochette embarquée) en TypeScript. |
-| Métadonnées vidéo | TMDB | Films et séries : titre, résumé, affiche, fond, casting, genres, durée ([ADR-006](Adr/006-metadonnees.md)). |
-| Métadonnées musicales | MusicBrainz | Identification des artistes et des albums. |
-| Pochettes musicales | Cover Art Archive | Pochettes associées aux identifiants MusicBrainz (MusicBrainz ne fournit pas d'images). |
-| Extensions | Node.js + processus séparés + IPC | Chaque extension tourne dans son propre processus et communique par messages JSON ([ADR-007](Adr/007-architecture-extensions.md)). |
-| Thèmes | JSON + variables CSS | Thème décrit dans un fichier JSON documenté, converti en variables CSS, indépendant du code de l'interface ([ADR-009](Adr/009-format-du-theme.md)). |
-| Authentification | Appairage + JWT | Un téléphone est autorisé par un code affiché à l'écran, puis reçoit un jeton JWT révocable ([ADR-004](Adr/004-api-telecommande.md)). |
-| Stockage des secrets | libsecret / Secret Service | Identifiants SMB et clé de signature JWT stockés dans le trousseau du système, jamais en clair ([ADR-008](Adr/008-stockage-des-secrets.md)). |
-| Lint | oxlint | Analyse statique rapide du code TypeScript (backend, frontend, télécommande, extensions). |
-| Formatage TypeScript | Prettier | Formatage homogène, vérifié en CI. |
-| Formatage Rust | rustfmt | Formatage standard du code Rust. |
-| Analyse Rust | Clippy | Détection des erreurs et mauvaises pratiques Rust. |
-| Tests unitaires | Vitest + Cargo Test | Vitest pour le TypeScript, `cargo test` pour la couche Rust. |
-| Tests navigateur | Playwright | Parcours de la télécommande dans Chromium et WebKit (proche de Safari iOS). |
-| Tests desktop | WebdriverIO + Tauri | Tests de bout en bout de l'application via `tauri-driver` (Playwright ne pilote pas la WebView Tauri sous Linux). |
-| CI/CD | GitHub Actions | Vérifications sur chaque pull request et paquet Linux à chaque merge sur la branche principale ([ADR-010](Adr/010-packaging-et-ci-cd.md)). |
-| Packaging | `.deb`, éventuellement AppImage | `.deb` généré par le bundler Tauri ; AppImage envisagé ensuite. |
-| Développement | Docker Compose + Samba | Serveur Samba de démonstration pour simuler un partage réseau. L'application elle-même ne dépend pas de Docker. |
+| Application de salon | Tauri 2 + Rust | Application Linux légère, accès natif et intégration de libmpv |
+| Interface | React + TypeScript + Vite | Base UI existante, composants partagés et page web pour la télécommande |
+| Backend local | NestJS + TypeScript | Modules séparés pour médiathèque, API, lecture et extensions |
+| Runtime backend | Node.js embarqué en sidecar Tauri | Évite d'exiger une installation Node.js chez l'utilisateur |
+| Données | SQLite + Prisma ORM 7 + adaptateur `better-sqlite3` | Base fichier locale, typage et migrations sans service externe |
+| Lecture | libmpv pilotée par Rust | Moteur natif obligatoire ; la WebView ne lit pas la vidéo |
+| Fichiers locaux | `node:fs` + Chokidar | Scan initial, détection des changements et rescan de contrôle |
+| Sources SMB | Accès via GVfs/SMB en espace utilisateur | Évite les montages administrateur ; accès à valider sur Linux |
+| Tags audio | `music-metadata` | Lecture des tags artiste, album, piste et durée |
+| Métadonnées vidéo | TMDB | Recherche et enrichissement des films et séries |
+| Métadonnées musique | MusicBrainz + Cover Art Archive | Reconnaissance et pochettes d'albums |
+| API de contrôle | REST + WebSocket | Commandes de la télécommande et état de lecture temps réel |
+| Appairage | Code à usage limité + JWT révocable | Autorisation des téléphones sans comptes ni fournisseur OAuth |
+| Secrets | Trousseau Secret Service / libsecret via Rust | Identifiants SMB et secrets non stockés en clair |
+| Extensions | Processus Node séparés + IPC JSON | Cycle de vie séparé et permissions médiées par l'hôte |
+| Thèmes | JSON validé, appliqué en variables CSS | Format indépendant des composants React |
+| Développement | Docker Compose pour frontend et backend | Environnement reproductible ; aucune base PostgreSQL en conteneur |
+| Vérifications | Vitest, oxlint, Prettier, rustfmt, Clippy | Tests et qualité du TypeScript et du Rust |
+| Packaging | Paquet Linux `.deb` par GitHub Actions | Livraison installable et reproductible |
 
-## 3. Architecture générale
+Les versions précises des nouvelles dépendances seront verrouillées dans les fichiers npm et Cargo lorsque les composants correspondants seront intégrés. Les lockfiles présents restent ceux des dépendances du socle actuel.
+
+## Architecture cible
 
 ```mermaid
 flowchart LR
-    subgraph Desktop["Application desktop (Tauri 2)"]
-        UI["Interface de salon<br/>React"]
-        RS["Couche native Rust"]
-        MPV["libmpv"]
-        UI -- Tauri Commands --> RS
-        RS --> MPV
+    Phone["Téléphone\nNavigateur"] -->|REST / WebSocket| API
+    subgraph Desktop["Application Linux Tauri"]
+        UI["Interface React"] -->|Tauri Commands| Rust["Rust"]
+        Rust --> MPV["libmpv"]
+        Rust -->|Socket Unix| API["NestJS\nAPI et médiathèque"]
     end
-
-    subgraph Sidecar["Backend (Node.js embarqué)"]
-        API["NestJS<br/>REST + WebSocket"]
-        LIB["Médiathèque<br/>scan, reconnaissance, enrichissement"]
-        EXT["Hôte d'extensions"]
-        DB[("SQLite<br/>Prisma 7")]
-        API --- LIB
-        API --- EXT
-        LIB --- DB
-    end
-
-    RS -- "lance / arrête" --> API
-    API <-- "Socket Unix + JSON" --> RS
-    UI -- "REST / WebSocket (localhost)" --> API
-    EXT <-- "IPC JSON" --> P1["Extension A<br/>(processus)"]
-    EXT <-- "IPC JSON" --> P2["Extension B<br/>(processus)"]
-    PHONE["Téléphone<br/>télécommande web"] -- "REST / WebSocket (réseau local)" --> API
-    LIB -- HTTPS --> APIS["TMDB · MusicBrainz<br/>Cover Art Archive"]
-    LIB -- SMB --> NAS["NAS / partage réseau"]
+    API --> SQLite[("SQLite local")]
+    API --> FS["Dossiers locaux / SMB"]
+    API --> Ext["Extensions\nprocessus séparés"]
+    API --> Metadata["TMDB / MusicBrainz"]
 ```
 
-- **Tauri / Rust** ouvre la fenêtre plein écran, lance le backend en sidecar, pilote libmpv et accède au trousseau système.
-- **NestJS** gère la médiathèque, la base SQLite, l'API de contrôle, l'appairage et les extensions. Il transmet les commandes de lecture à la couche Rust par le socket Unix et reçoit en retour les événements du lecteur.
-- **L'interface de salon** lit les données de la médiathèque via le backend local et appelle la couche native via les Tauri Commands.
-- **La télécommande** est une page web servie par NestJS. Elle passe par le même backend que l'interface de salon, après appairage.
+Le navigateur du téléphone contacte l'API sur le réseau local après appairage. L'API authentifie la session, puis lit ou modifie les données SQLite localement. Le backend ne remet jamais les identifiants de partage SMB à la télécommande.
 
-## 4. Points à valider par prototype
+## État du dépôt et prochaines validations
 
-Ces choix sont retenus, mais leur mise en œuvre doit être prouvée par un prototype avant le Suivi 2 :
+Le socle présent contient React/Vite et NestJS. Le code d'authentification hérité du dashboard a été retiré. La configuration PostgreSQL et le schéma de comptes/widgets/OAuth ont été retirés. Tauri/Rust, libmpv et Prisma/SQLite sont des choix retenus, mais ne sont pas encore intégrés au code.
 
-- **Affichage de la vidéo** : libmpv dessine-t-il dans la fenêtre Tauri (API de rendu) ou dans une fenêtre dédiée au-dessus de l'interface ? Tester sous X11 et Wayland ([ADR-002](Adr/002-moteur-de-lecture.md)).
-- **Accès SMB sans droits root** : `mount.cifs` exige les droits administrateur. L'accès doit passer par un mécanisme en espace utilisateur ([ADR-005](Adr/005-analyse-mediatheque.md)).
-- **Sidecar Node.js** : embarquer Node.js, le build NestJS et le module natif `better-sqlite3` compilé pour la même version de Node ([ADR-010](Adr/010-packaging-et-ci-cd.md)).
-- **Migrations au démarrage** : appliquer les migrations Prisma sur la base de l'utilisateur lors d'une mise à jour ([ADR-003](Adr/003-base-de-donnees.md)).
-- **Isolation réseau des extensions** : vérifier ce que le modèle de permissions de la version de Node.js embarquée permet de restreindre ([ADR-007](Adr/007-architecture-extensions.md)).
+Les prototypes à réaliser sont :
 
-## 5. Écarts avec le code repris du dashboard
+1. Construire une fenêtre Tauri plein écran et vérifier la surface de rendu libmpv sous X11 et Wayland.
+2. Créer le schéma SQLite de la médiathèque et initialiser les migrations Prisma au démarrage.
+3. Vérifier la lecture des médias sur dossiers locaux et partages SMB sans droits administrateur.
+4. Construire le paquet `.deb` en CI avec le sidecar Node.js et les bibliothèques système requises.
 
-Le dépôt part du code d'un ancien projet de dashboard. Les écarts suivants doivent être corrigés pour suivre cette stack :
+## Références
 
-- PostgreSQL (Docker + `init.sql`) et Prisma 8 RC → SQLite + Prisma 7 stable, avec les migrations Prisma comme unique source du schéma.
-- Connexion OAuth2 (Google, GitHub, Microsoft) et comptes utilisateurs → appairage des téléphones + JWT. Un secret OAuth ne peut pas être livré dans un paquet distribué, et le produit doit fonctionner sans internet.
-- `eslint.config.js` sans ESLint installé → supprimé : le linter est oxlint.
-- `docker-compose.yml` → ne garder que le serveur Samba de démonstration.
-
-## 6. Référence au cahier des charges
-
-Le cahier des charges laisse la stack libre mais demande qu'elle soit justifiée dans la documentation technique. Pour le premier suivi, il attend : stack et moteur de lecture choisis, premiers ADR rédigés, dépôt, tableau GitHub Projects et CI en place.
-
-La langue de la documentation est au choix mais doit rester la même dans tout le projet : la documentation est rédigée en français.
+- [ADR 001 — Application desktop](Adr/001-application-desktop.md)
+- [ADR 002 — Moteur de lecture](Adr/002-moteur-de-lecture.md)
+- [ADR 003 — Base de données](Adr/003-base-de-donnees.md)
+- [ADR 010 — Packaging et CI/CD](Adr/010-packaging-et-ci-cd.md)
