@@ -1,8 +1,14 @@
 # Vidora
 
+[![CI](https://github.com/alexis801/EpiKodi-Mirror/actions/workflows/ci.yaml/badge.svg?branch=dev)](https://github.com/alexis801/EpiKodi-Mirror/actions/workflows/ci.yaml)
+
 Vidora est un media center Linux conçu pour parcourir et lire une médiathèque locale ou réseau depuis une interface de salon. Le sujet pédagogique appelle le projet « EpiKodi » ; ce nom n'est pas le nom du produit.
 
 **État actuel :** socle de développement en cours. Le dépôt contient la base React/Vite et NestJS. Le client Tauri, le lecteur libmpv, le scan de médiathèque et la base métier SQLite restent à implémenter.
+
+## Captures
+
+![Écran d'accueil de Vidora](Docs/Images/accueil.png)
 
 ## Stack retenue
 
@@ -28,25 +34,48 @@ PostgreSQL serait préférable si le produit devenait un serveur centralisé par
 
 La base et ses sauvegardes iront dans le répertoire de données de l'utilisateur. Les médias originaux ne sont ni copiés ni stockés dans SQLite. Les métadonnées et positions de lecture y seront indexées ; les images seront conservées dans le cache local.
 
-## Démarrage du socle actuel
+## Prérequis
 
-Prérequis : Git, Node.js 24 et npm. Pour les conteneurs de développement, Docker Engine et Docker Compose v2.
+- Linux (testé sous Ubuntu 24.04, y compris WSL2)
+- Git
+- Node.js 24 et npm 11
+- Optionnel : Docker Engine et Docker Compose v2, pour lancer les services en conteneurs
+
+## Installation
+
+```bash
+git clone <url-du-dépôt> vidora
+cd vidora
+
+cd Backend
+npm ci
+cp .env.example .env   # optionnel : le port par défaut est 8080
+cd ..
+
+cd Frontend
+npm ci
+cd ..
+```
+
+## Lancement
+
+Backend, dans un premier terminal :
 
 ```bash
 cd Backend
-npm ci
 npm run start:dev
 ```
 
-Dans un second terminal :
+Interface, dans un second terminal :
 
 ```bash
 cd Frontend
-npm ci
 npm run dev
 ```
 
-Le backend écoute sur le port 8080 et Vite sur le port 5174. Pour lancer les deux services avec Docker Compose :
+Le backend écoute sur http://localhost:8080 et l'interface sur http://localhost:5174.
+
+Pour lancer les deux services avec Docker Compose :
 
 ```bash
 docker compose up --build
@@ -54,21 +83,40 @@ docker compose up --build
 
 Docker Compose ne fournit pas de base de données : SQLite sera un fichier local géré par le backend. À ce stade, le dépôt ne fournit pas encore le parcours de scan et de lecture ni la médiathèque de démonstration.
 
+## Tests et vérifications
+
+Dans `Backend/` :
+
+```bash
+npm run lint           # analyse statique (oxlint)
+npm run format:check   # vérification du formatage (Prettier)
+npm test               # tests unitaires (Vitest)
+npm run build          # compilation
+```
+
+Dans `Frontend/` :
+
+```bash
+npm run lint
+npm run format:check
+npm run build
+```
+
+Les mêmes vérifications sont lancées automatiquement par la CI GitHub Actions sur chaque pull request 
+
 ## Documentation
 
 - [Choix de stack et architecture](Docs/Choix-Techniques.md)
 - [Changelog](CHANGELOG.md)
 - [Index des décisions d'architecture](Docs/Adr/README.md)
-- [Contribution](CONTRIBUTING.md)
+- [Contribution et stratégie de branches](CONTRIBUTING.md)
 
 ## Utilisation de l'IA
 
 | Outil | Utilisation déclarée |
 |---|---|
-| ChatGPT (OpenAI) | Réflexion technique, explication et relecture de documentation, aide à la structuration de tâches et au développement. |
-| Claude (Anthropic) | Création d'issues et du tableau GitHub Projects. |
+| Claude (Anthropic) | Création des modèles d'issue et de pull request ; rédaction du README et du guide de contribution .|
 
-Les membres de l'équipe restent responsables de chaque livrable et doivent pouvoir expliquer le code présenté. Cette déclaration est à actualiser si d'autres outils ou usages sont ajoutés.
 
 ## Licence
 
