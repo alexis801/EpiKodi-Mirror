@@ -4,6 +4,9 @@ Les changements notables de Vidora sont consignés ici. Le format suit [Keep a C
 
 ## [Unreleased]
 
+### Modifié
+- Documentation réorganisée en français sous `docs/user`, `docs/technical`, `docs/technical/adr` et `docs/extensions`.
+
 ### À venir
 - Application desktop Tauri, intégration de libmpv, médiathèque SQLite et scan des sources.
 - Reconnaissance des noms de fichiers et enrichissement des métadonnées.
