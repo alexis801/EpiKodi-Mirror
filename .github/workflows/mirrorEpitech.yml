@@ -1,0 +1,41 @@
+name: Mirror to school repository
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: school-mirror-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  push-to-school:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push branch or tag to school
+        env:
+          SCHOOL_REPO: ${{ secrets.SCHOOL_REPO }}
+        run: |
+          git remote add school https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-6.git
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$SCHOOL_REPO" | base64 -w0)"
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${AUTH_HEADER}"
+
+          if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
+            git push school "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            git push school "HEAD:refs/tags/${GITHUB_REF_NAME}"
+          fi
