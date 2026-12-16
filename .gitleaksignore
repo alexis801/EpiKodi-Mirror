@@ -1,0 +1,3 @@
+# Faux positif : badge CircleCI public du README par défaut de NestJS (projet nestjs/nest),
+# pas un secret du projet. Fichier supprimé depuis (commit f7b52a1).
+e99a26a24b237837cd3a044c40b71e3c86a23f6e:backend/README.md:generic-api-key:5
